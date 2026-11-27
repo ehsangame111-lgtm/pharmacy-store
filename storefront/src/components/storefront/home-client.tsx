@@ -1,0 +1,2004 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Search,
+  ShoppingCart,
+  User,
+  Sparkles,
+  ArrowLeft,
+  CheckCircle2,
+  CheckCircle,
+  Star,
+  Plus,
+  Minus,
+  X,
+  Pill,
+  Droplets,
+  Activity,
+  Award,
+  Truck,
+  Building2,
+  CreditCard,
+  Copy,
+  UploadCloud,
+  Check,
+  ShieldCheck,
+  PhoneCall,
+  HeartPulse,
+  PackageCheck,
+  Flame,
+  LayoutGrid,
+  Thermometer,
+  Clock,
+  MapPin,
+  Store,
+  ChevronDown,
+  Heart,
+  Menu,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Tag,
+  Shield
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { useCartStore } from "@/stores/cart-store";
+import { FormattedProduct, FormattedBanner, BankAccountInfo } from "@/services/product-service";
+import { formatToman } from "@/lib/utils";
+import { toast } from "sonner";
+
+interface CategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  parentId?: string | null;
+}
+
+interface HomeClientProps {
+  initialProducts: FormattedProduct[];
+  initialCategories?: CategoryItem[];
+  initialBanners?: FormattedBanner[];
+  initialBankAccount?: BankAccountInfo | null;
+}
+
+export function HomeClient({
+  initialProducts,
+  initialCategories = [],
+  initialBanners = [],
+  initialBankAccount = null,
+}: HomeClientProps) {
+  const [products] = useState<FormattedProduct[]>(initialProducts);
+  const [categories] = useState<CategoryItem[]>(initialCategories);
+  const [banners, setBanners] = useState<FormattedBanner[]>(
+    initialBanners && initialBanners.length > 0
+      ? initialBanners
+      : [
+        {
+          id: "default-1",
+          title: "داروهای با کیفیت برای زندگی سالم‌تر",
+          subtitle: "تخفیف ویژه تا ۱۰٪ در تمام محصولات منتخب",
+          badge: "ویژه این ماه",
+          tagText: "سلامت شما اولویت ماست",
+          buttonText: "همین حالا خرید کنید",
+          buttonLink: "/category/all",
+          imageUrl: "/banners/ad-vitamins.png",
+          isActive: true,
+          sortOrder: 1,
+        },
+      ]
+  );
+  const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
+
+  // Auto-advance banner carousel every 6 seconds
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentBannerIndex((prev) => (prev + 1) % banners.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [banners.length]);
+
+  const handlePrevBanner = () => {
+    setCurrentBannerIndex((prev) => (prev - 1 + banners.length) % banners.length);
+  };
+
+  const handleNextBanner = () => {
+    setCurrentBannerIndex((prev) => (prev + 1) % banners.length);
+  };
+
+  const activeBanner = banners[currentBannerIndex] || banners[0];
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Header States & Wishlist
+  const [selectedLocation, setSelectedLocation] = useState("تهران");
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
+  const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  // Delivery Cities from Database (Currently only Tehran)
+  const [cities, setCities] = useState<any[]>([
+    { id: "tehran", name: "تهران", province: "تهران", deliveryFee: 45000, estimatedHours: "۱ الی ۳ ساعت (اکسپرس)", isActive: true }
+  ]);
+  const [selectedCity, setSelectedCity] = useState("تهران");
+
+  // Wishlist States (Persisted in localStorage)
+  const [wishlist, setWishlist] = useState<FormattedProduct[]>([]);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/cities")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.cities && d.cities.length > 0) {
+          setCities(d.cities);
+          setSelectedCity(d.cities[0].name);
+          setSelectedLocation(d.cities[0].name);
+        }
+      })
+      .catch(() => { });
+
+    try {
+      const saved = localStorage.getItem("az_wishlist");
+      if (saved) setWishlist(JSON.parse(saved));
+    } catch { }
+  }, []);
+
+  const toggleWishlist = (product: FormattedProduct, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setWishlist((prev) => {
+      const exists = prev.some((p) => p.id === product.id);
+      let updated: FormattedProduct[];
+      if (exists) {
+        updated = prev.filter((p) => p.id !== product.id);
+        toast.info(`«${product.name}» از لیست علاقه‌مندی‌ها حذف شد.`);
+      } else {
+        updated = [product, ...prev];
+        toast.success(`«${product.name}» به لیست علاقه‌مندی‌ها اضافه شد.`);
+      }
+      try {
+        localStorage.setItem("az_wishlist", JSON.stringify(updated));
+      } catch { }
+      return updated;
+    });
+  };
+
+  // Detailed Checkout States
+  const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3 | 4>(1);
+  const [firstName, setFirstName] = useState("علی");
+  const [lastName, setLastName] = useState("طالع زاده");
+  const [customerPhone, setCustomerPhone] = useState("09123456789");
+  const [customerAddress, setCustomerAddress] = useState("تهران، خیابان ولیعصر، بالاتر از میدان ونک");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [completedOrderNumber, setCompletedOrderNumber] = useState<string | null>(null);
+
+  // Bank Account & Receipt States (Directly From Database)
+  const [bankAccount, setBankAccount] = useState<BankAccountInfo>(
+    initialBankAccount || {
+      bankName: "",
+      accountHolder: "",
+      cardNumber: "",
+      iban: "",
+      description: "",
+    }
+  );
+  const [copiedCard, setCopiedCard] = useState(false);
+  const [copiedIban, setCopiedIban] = useState(false);
+
+  // Receipt Upload States
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
+  const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
+  const [uploadedReceiptUrl, setUploadedReceiptUrl] = useState<string | null>(null);
+
+  // Auth Modal states
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [authPhone, setAuthPhone] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authName, setAuthName] = useState("");
+  const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
+
+  const cartStore = useCartStore();
+  const totalItems = cartStore.getTotalItems();
+  const totalToman = cartStore.getTotalPriceToman();
+
+  // Fetch live bank account from database
+  useEffect(() => {
+    fetch("/api/bank-account")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data?.bankAccount) {
+          setBankAccount(data.bankAccount);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
+  const handleCopyCard = () => {
+    if (!bankAccount.cardNumber) return;
+    navigator.clipboard.writeText(bankAccount.cardNumber);
+    setCopiedCard(true);
+    toast.success(`شماره کارت ${bankAccount.bankName ? `بانک ${bankAccount.bankName}` : ""} کپی شد!`);
+    setTimeout(() => setCopiedCard(false), 2500);
+  };
+
+  const handleCopyIban = () => {
+    if (bankAccount.iban) {
+      navigator.clipboard.writeText(bankAccount.iban);
+      setCopiedIban(true);
+      toast.success(`شماره شبا ${bankAccount.bankName ? `بانک ${bankAccount.bankName}` : ""} کپی شد!`);
+      setTimeout(() => setCopiedIban(false), 2500);
+    }
+  };
+
+  const handleReceiptUpload = async (file: File) => {
+    const previewUrl = URL.createObjectURL(file);
+    setReceiptPreview(previewUrl);
+
+    setIsUploadingReceipt(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload/receipt", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (data.success && data.url) {
+        setUploadedReceiptUrl(data.url);
+        toast.success("رسید واریزی با موفقیت بارگذاری شد!");
+      } else {
+        toast.error("خطا در بارگذاری رسید. لطفاً مجدداً امتحان کنید.");
+      }
+    } catch {
+      toast.error("خطا در ارتباط با سرور آپلود رسید.");
+    } finally {
+      setIsUploadingReceipt(false);
+    }
+  };
+
+  // Pre-selected Main Category Boxes (Large Box View)
+  const categoryBoxes = [
+    {
+      id: "all",
+      name: "همه دسته‌بندی‌ها",
+      desc: "مشاهده تمام محصولات موجود",
+      icon: LayoutGrid,
+      textColor: "text-slate-900",
+      bgColor: "bg-slate-100",
+    },
+    {
+      id: "vitamins",
+      matchKeywords: ["ویتامین", "معدنی", "b12"],
+      name: "ویتامین و مواد معدنی",
+      desc: "ب کمپلکس، ایوینینگ پرایم",
+      icon: Pill,
+      textColor: "text-amber-700",
+      bgColor: "bg-amber-50",
+    },
+    {
+      id: "skin-hair",
+      matchKeywords: ["پوست", "مو", "ناخن", "آرگان", "زینک"],
+      name: "مکمل پوست، مو و ناخن",
+      desc: "زینک پلاس، پیگمادرم",
+      icon: Sparkles,
+      textColor: "text-rose-700",
+      bgColor: "bg-rose-50",
+    },
+    {
+      id: "sports",
+      matchKeywords: ["ورزش", "کارنیتین", "چربی"],
+      name: "ورزشی و چربی‌سوز",
+      desc: "ال کارنیتین ۳۰۰۰",
+      icon: Activity,
+      textColor: "text-emerald-700",
+      bgColor: "bg-emerald-50",
+    },
+    {
+      id: "face-care",
+      matchKeywords: ["آبرسان", "شوینده", "پاک‌کننده", "صورت"],
+      name: "شوینده و آبرسان صورت",
+      desc: "هیالورونیک اسید بیزانس",
+      icon: Droplets,
+      textColor: "text-teal-700",
+      bgColor: "bg-teal-50",
+    },
+    {
+      id: "orthopedic",
+      matchKeywords: ["ارتوپدی", "پد", "تجهیزات"],
+      name: "تجهیزات و ارتوپدی",
+      desc: "پد سه انگشتی اوتسی",
+      icon: ShieldCheck,
+      textColor: "text-purple-700",
+      bgColor: "bg-purple-50",
+    },
+  ];
+
+  const currentCategoryLabel =
+    selectedCategoryId === "all"
+      ? "همه دسته‌بندی‌ها"
+      : categoryBoxes.find((b) => b.id === selectedCategoryId)?.name ||
+      categories.find((c) => c.id === selectedCategoryId)?.name ||
+      "دسته‌بندی‌ها";
+
+  // Filter and strictly pick ONLY 5 Best Sellers
+  const allFiltered = products.filter((p) => {
+    const matchesSearch =
+      !searchQuery.trim() ||
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (p.brand && p.brand.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    if (selectedCategoryId === "all") return matchesSearch;
+
+    const box = categoryBoxes.find((b) => b.id === selectedCategoryId);
+    if (box && box.matchKeywords) {
+      const matchesBox = box.matchKeywords.some(
+        (kw) =>
+          p.category.toLowerCase().includes(kw) ||
+          p.name.toLowerCase().includes(kw)
+      );
+      return matchesSearch && matchesBox;
+    }
+
+    const selectedCatObj = categories.find((c) => c.id === selectedCategoryId);
+    const matchesCategory =
+      p.categoryId === selectedCategoryId ||
+      (selectedCatObj && p.category === selectedCatObj.name);
+
+    return matchesSearch && matchesCategory;
+  });
+
+  // Displayed Products: Strictly at most 10 products per category on homepage
+  const displayedProducts = allFiltered.slice(0, 10);
+
+  const handleAddToCart = (product: FormattedProduct) => {
+    cartStore.addItem({
+      id: product.id,
+      productId: product.id,
+      name: product.name,
+      slug: product.slug,
+      price: product.price,
+      discountPrice: product.discountPrice,
+      imageUrl: product.imageUrl,
+      requiresPrescription: false,
+    });
+    toast.success(`${product.name} به سبد خرید افزوده شد`, {
+      description: `مبلغ: ${formatToman(product.discountPrice ?? product.price)}`,
+    });
+  };
+
+  const handleCompleteOrder = async () => {
+    if (cartStore.items.length === 0) return;
+    if (!firstName.trim() || !lastName.trim()) {
+      toast.error("لطفاً نام و نام خانوادگی خود را وارد نمایید.");
+      setCheckoutStep(2);
+      return;
+    }
+    if (!customerPhone.trim() || customerPhone.length < 10) {
+      toast.error("لطفاً شماره تماس همراه معتبر وارد نمایید.");
+      setCheckoutStep(2);
+      return;
+    }
+    if (!customerAddress.trim()) {
+      toast.error("لطفاً آدرس دقیق محل تحویل سفارش را وارد نمایید.");
+      setCheckoutStep(2);
+      return;
+    }
+
+    setIsSubmittingOrder(true);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          customerName: `${firstName.trim()} ${lastName.trim()}`,
+          phone: customerPhone.trim(),
+          address: customerAddress.trim(),
+          email: customerEmail.trim() || undefined,
+          receiptUrl: uploadedReceiptUrl || undefined,
+          items: cartStore.items,
+          total: totalToman,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCompletedOrderNumber(data.orderNumber);
+        setCheckoutStep(4);
+        cartStore.clearCart();
+        toast.success(`سفارش #${data.orderNumber} با موفقیت ثبت شد!`, {
+          description: "فاکتور سفارش و فیش پیوست با موفقیت به تلگرام مدیریت ارسال گردید.",
+        });
+      } else {
+        toast.error(data.error || "خطا در ثبت سفارش");
+      }
+    } catch {
+      toast.error("خطا در برقراری ارتباط با سرور");
+    } finally {
+      setIsSubmittingOrder(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-800 antialiased selection:bg-slate-900 selection:text-white">
+
+      {/* ================= 1. HEADER (Doccure Luxury Reference Design) ================= */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20 gap-2 sm:gap-4">
+
+            {/* Left: Brand Logo & Persian Title + Location Selector */}
+            <div className="flex items-center gap-3 sm:gap-6 shrink-0">
+              <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 relative shrink-0 transition-transform group-hover:scale-105">
+                  <Image
+                    src="/br_logo.png"
+                    alt="داروخانه آنلاین AZ"
+                    fill
+                    className="object-contain"
+                    priority
+                    unoptimized
+                  />
+                </div>
+                <div className="flex items-center">
+                  <span className="text-lg sm:text-2xl font-black tracking-tight font-sans uppercase">
+                    <span className="text-[#00B074]">AZ</span>{" "}
+                    <span className="text-slate-900">DRUG STORE</span>
+                  </span>
+                </div>
+              </Link>
+
+              {/* Location Selector (matching Doccure reference: Pin + Select Location + City) */}
+              <div className="relative hidden xl:block">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsLocationOpen(!isLocationOpen);
+                    setIsCategoryMenuOpen(false);
+                  }}
+                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl hover:bg-slate-50 border border-slate-200/80 transition-all cursor-pointer text-right group"
+                  title="انتخاب موقعیت تحویل"
+                >
+                  <div className="w-8 h-8 rounded-full bg-emerald-50 text-[#00B074] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] text-slate-400 font-semibold leading-tight">موقعیت تحویل</span>
+                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1 leading-tight mt-0.5">
+                      <span className="max-w-[110px] truncate">{selectedCity}</span>
+                      <ChevronDown className={`w-3 h-3 text-slate-400 group-hover:text-[#00B074] transition-transform ${isLocationOpen ? "rotate-180" : ""}`} />
+                    </span>
+                  </div>
+                </button>
+
+                {isLocationOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in zoom-in-95">
+                    <p className="text-[11px] font-bold text-slate-400 px-3 py-1.5">شهرهای تحت پوشش ارسال دارو:</p>
+                    {cities.map((city) => (
+                      <button
+                        key={city.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCity(city.name);
+                          setSelectedLocation(city.name);
+                          setIsLocationOpen(false);
+                          toast.success(`موقعیت تحویل به «${city.name}» تنظیم شد.`);
+                        }}
+                        className={`w-full text-right p-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-between ${selectedCity === city.name ? "bg-emerald-50 text-[#00B074]" : "text-slate-700 hover:bg-slate-50"
+                          }`}
+                      >
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#00B074]" />
+                            <span>{city.name}</span>
+                          </div>
+                          <span className="text-[10px] text-slate-400 font-normal block mt-0.5">
+                            {city.estimatedHours || "ارسال اکسپرس ۱ تا ۳ ساعت"}
+                          </span>
+                        </div>
+                        {selectedCity === city.name && <Check className="w-4 h-4 text-[#00B074] shrink-0" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Center: Search Bar with Store Icon + Category Dropdown + Input + Green Circular Search Button */}
+            <div className="flex-1 max-w-2xl mx-1 sm:mx-4">
+              <div className="relative flex items-center bg-white border border-slate-200 hover:border-slate-300 focus-within:border-[#00B074] focus-within:ring-4 focus-within:ring-emerald-500/10 rounded-full h-11 sm:h-12 px-2 sm:px-2.5 shadow-xs transition-all">
+
+                {/* Store outline icon */}
+                <div className="hidden sm:flex items-center justify-center pr-2 text-slate-400 shrink-0">
+                  <Store className="w-4 h-4" />
+                </div>
+
+                {/* Category Dropdown (All Categories) */}
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCategoryMenuOpen(!isCategoryMenuOpen);
+                      setIsLocationOpen(false);
+                    }}
+                    className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold text-slate-700 hover:text-[#00B074] transition-colors cursor-pointer"
+                  >
+                    <span className="max-w-[70px] sm:max-w-[120px] truncate">{currentCategoryLabel}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isCategoryMenuOpen ? "rotate-180 text-[#00B074]" : ""}`} />
+                  </button>
+
+                  {/* Category Dropdown Menu */}
+                  {isCategoryMenuOpen && (
+                    <div className="absolute right-0 top-full mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in zoom-in-95">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategoryId("all");
+                          setIsCategoryMenuOpen(false);
+                        }}
+                        className={`w-full text-right px-3 py-2 rounded-xl text-xs font-bold transition-colors flex items-center justify-between ${selectedCategoryId === "all" ? "bg-emerald-50 text-[#00B074]" : "text-slate-700 hover:bg-slate-50"
+                          }`}
+                      >
+                        <span>همه دسته‌بندی‌ها</span>
+                        {selectedCategoryId === "all" && <Check className="w-3.5 h-3.5 text-[#00B074]" />}
+                      </button>
+                      {categoryBoxes.filter((b) => b.id !== "all").map((cat) => (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCategoryId(cat.id);
+                            setIsCategoryMenuOpen(false);
+                          }}
+                          className={`w-full text-right px-3 py-2 rounded-xl text-xs font-bold transition-colors flex items-center justify-between ${selectedCategoryId === cat.id ? "bg-emerald-50 text-[#00B074]" : "text-slate-700 hover:bg-slate-50"
+                            }`}
+                        >
+                          <span className="truncate">{cat.name}</span>
+                          {selectedCategoryId === cat.id && <Check className="w-3.5 h-3.5 text-[#00B074] shrink-0" />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Vertical Divider */}
+                <div className="w-px h-5 bg-slate-200 shrink-0 mx-1" />
+
+                {/* Search Input */}
+                <input
+                  type="text"
+                  placeholder="جستجوی نام دارو، مکمل، برند یا ویتامین..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="flex-1 bg-transparent border-none outline-none px-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 font-medium min-w-0"
+                />
+
+                {/* Emerald Circular Search Button matching Hero CTA */}
+                <button
+                  type="button"
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/25 transition-all cursor-pointer"
+                  title="جستجو"
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right: 4 Action Icons (Cart with badge, Heart with dot, User, Emerald Hamburger Menu) */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+
+              {/* 1. Shopping Cart with red counter badge */}
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(true)}
+                className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-[#00B074] transition-colors cursor-pointer"
+                title="سبد خرید"
+              >
+                <ShoppingCart className="w-5 h-5" />
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#FF3B30] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                  {totalItems}
+                </span>
+              </button>
+
+              {/* 2. Wishlist / Heart with item count badge */}
+              <button
+                type="button"
+                onClick={() => setIsWishlistOpen(true)}
+                className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-rose-600 transition-colors cursor-pointer"
+                title="علاقه‌مندی‌ها"
+              >
+                <Heart className={`w-5 h-5 ${wishlist.length > 0 ? "text-rose-500 fill-rose-500" : ""}`} />
+                {wishlist.length > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                    {wishlist.length}
+                  </span>
+                )}
+              </button>
+
+              {/* 3. User Profile */}
+              <button
+                type="button"
+                onClick={() => setIsAuthModalOpen(true)}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-[#00B074] transition-colors cursor-pointer"
+                title={loggedInUser ? `کاربر: ${loggedInUser}` : "ورود به حساب کاربری"}
+              >
+                <User className="w-5 h-5" />
+              </button>
+
+              {/* 4. Menu Hamburger Button (Emerald circle matching Hero) */}
+              <button
+                type="button"
+                onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white flex items-center justify-center shadow-md shadow-emerald-500/25 transition-all cursor-pointer"
+                title="منوی دسترسی سریع"
+              >
+                <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Quick Menu Drawer / Modal (Glassmorphism Hamburger Menu) */}
+        {isMobileNavOpen && (
+          <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-md transition-opacity animate-in fade-in">
+            {/* Click backdrop to close */}
+            <div className="absolute inset-0" onClick={() => setIsMobileNavOpen(false)} />
+
+            {/* Ultra-Luxury Glassmorphic Drawer Pinned to LEFT edge */}
+            <div className="fixed top-0 bottom-0 left-0 w-full max-w-xs bg-white/80 backdrop-blur-2xl h-full shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35)] border-r border-white/60 p-5 sm:p-6 flex flex-col justify-between animate-in slide-in-from-left duration-300 z-10">
+              <div className="space-y-5">
+                {/* Header with Logo */}
+                <div className="flex items-center justify-between pb-4 border-b border-white/50">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 relative rounded-xl bg-white/90 p-1 shadow-xs border border-white">
+                      <Image src="/br_logo.png" alt="AZ Drug Store" fill className="object-contain" unoptimized />
+                    </div>
+                    <div>
+                      <span className="text-sm font-black text-slate-900 block font-sans">AZ DRUG STORE</span>
+                      <span className="text-[10px] text-slate-500 font-medium">داروخانه آنلاین تخصصی</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setIsMobileNavOpen(false)}
+                    className="w-8 h-8 rounded-full bg-white/70 hover:bg-white text-slate-600 hover:text-slate-950 flex items-center justify-center transition-all cursor-pointer border border-white/80 shadow-xs"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Nav Links */}
+                <div className="space-y-2">
+                  <button
+                    onClick={() => {
+                      setSelectedCategoryId("all");
+                      setIsMobileNavOpen(false);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Store className="w-4 h-4 text-[#00B074] group-hover:scale-110 transition-transform" />
+                      <span>صفحه اصلی</span>
+                    </div>
+                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setIsMobileNavOpen(false);
+                      const el = document.getElementById("categories-section");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <LayoutGrid className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
+                      <span>دسته‌بندی‌های دارویی</span>
+                    </div>
+                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setIsMobileNavOpen(false);
+                      setIsWishlistOpen(true);
+                    }}
+                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Heart className="w-4 h-4 text-rose-500 fill-rose-100 group-hover:scale-110 transition-transform" />
+                      <span>لیست علاقه‌مندی‌ها</span>
+                    </div>
+                    {wishlist.length > 0 ? (
+                      <span className="text-[10px] bg-rose-50 text-rose-600 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
+                        {wishlist.length} مورد
+                      </span>
+                    ) : (
+                      <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                    )}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setIsMobileNavOpen(false);
+                      setIsCartOpen(true);
+                    }}
+                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <ShoppingCart className="w-4 h-4 text-[#00B074] group-hover:scale-110 transition-transform" />
+                      <span>سبد خرید و تسویه‌حساب</span>
+                    </div>
+                    <span className="text-[10px] bg-emerald-50 text-[#00B074] border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">
+                      {totalItems} کالا
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setIsMobileNavOpen(false);
+                      setIsAuthModalOpen(true);
+                    }}
+                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
+                      <span>{loggedInUser ? `حساب: ${loggedInUser}` : "ورود یا عضویت سریع"}</span>
+                    </div>
+                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Support info */}
+              <div className="pt-4 border-t border-white/50 space-y-2 text-center bg-white/40 rounded-2xl p-3 border border-white/60">
+                <p className="text-[11px] text-slate-500 font-medium">پشتیبانی و سفارش تلفنی داروخانه</p>
+                <div className="text-sm font-black text-[#00B074] dir-ltr flex items-center justify-center gap-1.5 font-mono">
+                  <PhoneCall className="w-4 h-4" />
+                  <span>۰۲۱-۸۸۹۹۰۰۲۴</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* ================= 2. HERO SECTION (Persian Luxury HD Banner with Fixed Ad Slider) ================= */}
+      <section className="py-4 sm:py-6 bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+
+          {/* Main Hero Card Container - pb-0 to let doctor anchor seamlessly to bottom border */}
+          <div className="relative rounded-[32px] sm:rounded-[40px] pt-4 sm:pt-6 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-0 overflow-hidden border border-slate-100 shadow-xl shadow-slate-900/5 min-h-[490px] sm:min-h-[530px] lg:min-h-[560px] flex flex-col justify-end">
+
+            {/* Background Image: banner.png from public folder */}
+            <div className="absolute inset-0 z-0">
+              <Image
+                src="/banner.png?v=5"
+                alt="AZ Drug Store Banner Background"
+                fill
+                className="object-cover object-center"
+                priority
+                unoptimized
+              />
+              {/* Subtle gentle overlay to preserve pharmacy photo details while keeping text readable */}
+              <div className="absolute inset-0 bg-slate-900/5 backdrop-blur-[0.5px]" />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end relative z-10">
+
+              {/* Right Column (in RTL): Interactive Advertisement Hero Carousel Card (100% FIXED DIMENSIONS) */}
+              <div className="lg:col-span-7 xl:col-span-7 relative z-20 flex items-center justify-center lg:justify-start pb-6 sm:pb-8 lg:pb-10 pt-2">
+
+                {/* The 100% Fixed-Size White Glass Card: Never resizes or jumps between slides */}
+                <div className="relative w-full max-w-[650px] lg:w-[630px] xl:w-[670px] h-[430px] sm:h-[450px] rounded-[32px] sm:rounded-[36px] bg-white/95 backdrop-blur-md p-5 sm:p-7 shadow-2xl shadow-slate-900/10 border border-white/80 overflow-hidden flex flex-col justify-between">
+
+                  {/* Carousel Navigation Arrow - Left */}
+                  <button
+                    type="button"
+                    onClick={handlePrevBanner}
+                    aria-label="اسلاید قبلی"
+                    className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-md flex items-center justify-center border border-slate-100 transition-all active:scale-95 cursor-pointer hover:shadow-lg"
+                  >
+                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
+                  </button>
+
+                  {/* Carousel Navigation Arrow - Right */}
+                  <button
+                    type="button"
+                    onClick={handleNextBanner}
+                    aria-label="اسلاید بعدی"
+                    className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-md flex items-center justify-center border border-slate-100 transition-all active:scale-95 cursor-pointer hover:shadow-lg"
+                  >
+                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
+                  </button>
+
+                  {/* Top Header Row of the Card: Tag Badge & Shield Badge (FIXED HEIGHT) */}
+                  <div className="flex items-center justify-between gap-3 px-1 sm:px-2 h-10 flex-shrink-0">
+
+                    {/* Right Badge (in RTL): Green Pill Tag */}
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00B074] text-white text-xs sm:text-sm font-black shadow-sm">
+                      <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span>{activeBanner.badge || "ویژه این ماه"}</span>
+                    </div>
+
+                    {/* Left Badge (in RTL): Emerald Shield Pill Badge */}
+                    <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-100/90 shadow-2xs">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#00B074] flex items-center justify-center text-white shadow-xs">
+                        <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white" />
+                      </div>
+                      <div className="text-right leading-tight">
+                        <div className="text-[11px] sm:text-xs font-black text-[#00B074]">سلامت شما</div>
+                        <div className="text-[9px] sm:text-[10px] font-bold text-slate-600">{activeBanner.tagText || "اولویت ماست"}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Content Grid inside Card: Text + Ad Image (FIXED HEIGHT & UNIFORM FONTS) */}
+                  <div className="grid grid-cols-12 gap-3 sm:gap-4 items-center px-1 sm:px-2 h-[290px] flex-shrink-0">
+
+                    {/* Text Side (Right in RTL, 7 cols): Fixed flex container */}
+                    <div className="col-span-7 flex flex-col justify-between h-full py-2 text-right">
+
+                      {/* Main Title: Fixed height, uniform bold typography */}
+                      <div className="h-[96px] flex items-center">
+                        <h2 className="text-xl sm:text-2xl lg:text-[26px] font-black text-slate-900 leading-snug tracking-tight line-clamp-2">
+                          {activeBanner.title}
+                        </h2>
+                      </div>
+
+                      {/* Subtitle / Discount Highlight: Fixed height, uniform styling */}
+                      <div className="h-[56px] flex flex-col justify-center space-y-0.5">
+                        <div className="text-base sm:text-lg lg:text-xl font-black text-[#00B074] truncate">
+                          {activeBanner.subtitle?.includes(" در ")
+                            ? activeBanner.subtitle.split(" در ")[0]
+                            : activeBanner.subtitle || "تخفیف ویژه در تمام محصولات منتخب"}
+                        </div>
+                        {activeBanner.subtitle?.includes(" در ") && (
+                          <div className="text-xs sm:text-sm font-bold text-slate-600 truncate">
+                            در {activeBanner.subtitle.split(" در ")[1]}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* CTA Button: Fixed height, uniform green button */}
+                      <div className="h-[52px] flex items-center pt-1">
+                        <a
+                          href={activeBanner.buttonLink || "#products-section"}
+                          className="inline-flex items-center gap-2.5 h-11 sm:h-12 px-6 sm:px-7 rounded-full bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-500/25 transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          <ShoppingCart className="w-4 h-4 text-white" />
+                          <span>{activeBanner.buttonText || "همین حالا خرید کنید"}</span>
+                          <ArrowLeft className="w-4 h-4 text-white" />
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Image Side (Left in RTL, 5 cols): Fixed dimensions frame */}
+                    <div className="col-span-5 h-full flex items-center justify-center">
+                      <div className="relative w-full h-[250px] rounded-2xl bg-slate-50/60 border border-slate-100/60 p-2 flex items-center justify-center overflow-hidden">
+                        <img
+                          src={activeBanner.imageUrl || "/banners/ad-vitamins.png"}
+                          alt={activeBanner.title}
+                          className="max-w-full max-h-full object-contain drop-shadow-xl select-none transition-all duration-300"
+                        />
+                      </div>
+                    </div>
+
+                  </div>
+
+                  {/* Bottom Pagination Dots (FIXED HEIGHT) */}
+                  <div className="flex items-center justify-center gap-2 h-6 flex-shrink-0">
+                    {banners.map((b, idx) => (
+                      <button
+                        key={b.id || idx}
+                        type="button"
+                        onClick={() => setCurrentBannerIndex(idx)}
+                        className={`transition-all duration-300 rounded-full cursor-pointer ${idx === currentBannerIndex
+                          ? "w-6 h-2 bg-[#00B074]"
+                          : "w-2 h-2 bg-slate-300 hover:bg-slate-400"
+                          }`}
+                        aria-label={`رفتن به اسلاید ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
+
+                </div>
+              </div>
+
+              {/* Left Column (in RTL): Transparent Doctor Visual anchored directly to bottom border */}
+              <div className="lg:col-span-5 xl:col-span-5 relative flex items-end justify-center self-end h-full">
+                <div className="relative w-full max-w-[380px] sm:max-w-[440px] lg:max-w-[480px] h-[400px] sm:h-[480px] lg:h-[530px] xl:h-[560px] flex items-end justify-center -mb-0.5">
+                  <Image
+                    src="/hero.png?v=5"
+                    alt="AZ Drug Store Hero Doctor"
+                    fill
+                    className="object-contain object-bottom drop-shadow-2xl select-none"
+                    priority
+                    unoptimized
+                  />
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* ================= 3. COMPACT MAIN: CATEGORIES & 5 DRUGS ================= */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        {/* ۱. اول: دسته‌بندی‌ها به صورت باکس‌های بزرگ */}
+        <section id="categories-section" className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+              <LayoutGrid className="w-5 h-5 text-[#00B074]" />
+              <span>دسته‌بندی‌های اصلی</span>
+            </h2>
+            <span className="text-xs text-slate-400">جهت فیلتر روی هر باکس کلیک کنید</span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+            {categoryBoxes.map((box) => {
+              const IconComp = box.icon;
+              const isSelected = selectedCategoryId === box.id;
+
+              return (
+                <button
+                  key={box.id}
+                  onClick={() => setSelectedCategoryId(box.id)}
+                  className={`p-4 sm:p-5 rounded-3xl border text-right transition-all duration-300 flex flex-col justify-between h-36 sm:h-40 cursor-pointer shadow-xs group ${isSelected
+                    ? "bg-slate-900 text-white border-slate-900 shadow-lg shadow-slate-900/20 scale-[1.02]"
+                    : "bg-white border-slate-200/90 hover:border-slate-400 hover:shadow-md hover:-translate-y-0.5"
+                    }`}
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <div
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 ${isSelected ? "bg-white/20 text-white" : `${box.bgColor} ${box.textColor}`
+                        }`}
+                    >
+                      <IconComp className="w-5 h-5" />
+                    </div>
+                    {isSelected && (
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className={`text-xs sm:text-sm font-bold line-clamp-1 ${isSelected ? "text-white" : "text-slate-900"
+                      }`}>
+                      {box.name}
+                    </h3>
+                    <p className={`text-[10px] mt-0.5 line-clamp-1 ${isSelected ? "text-slate-300" : "text-slate-400"
+                      }`}>
+                      {box.desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ۲. دوم: محصولات و داروهای تخصصی داروخانه (نمایش حداکثر ۱۰ قلم و لینک به صفحه دسته‌بندی) */}
+        <section id="products-section" className="space-y-4 pt-2">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-emerald-100 text-[#00B074] flex items-center justify-center">
+                <Store className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  محصولات تخصصی {currentCategoryLabel}
+                </h2>
+                <p className="text-[11px] text-slate-400">۱۰ محصول منتخب و برتر دارای مجوز رسمی وزارت بهداشت</p>
+              </div>
+            </div>
+
+            <span className="text-xs font-mono font-bold text-slate-700 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-xs">
+              {displayedProducts.length} از {allFiltered.length} محصول
+            </span>
+          </div>
+
+          {displayedProducts.length === 0 ? (
+            <div className="text-center py-16 p-8 rounded-3xl bg-white border border-slate-200 space-y-2">
+              <Search className="w-8 h-8 text-slate-300 mx-auto" />
+              <p className="text-sm font-bold text-slate-700">دارویی در این دسته‌بندی یافت نشد.</p>
+              <button
+                onClick={() => setSelectedCategoryId("all")}
+                className="text-xs font-bold text-[#00B074] hover:underline cursor-pointer"
+              >
+                نمایش تمام محصولات
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              {displayedProducts.map((product) => {
+                const effectivePrice = product.discountPrice ?? product.price;
+                const isItemWishlisted = wishlist.some((w) => w.id === product.id);
+                const isAvailable = product.inStock && (product.stock ?? 10) > 0;
+
+                return (
+                  <div
+                    key={product.id}
+                    className="group rounded-3xl bg-white border border-slate-200 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-200/60 transition-all duration-300 p-3.5 flex flex-col justify-between"
+                  >
+                    <div>
+                      {/* Badge, Stock & Wishlist Heart */}
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/60">
+                          {product.badge || "اورجینال"}
+                        </span>
+
+                        {/* Wishlist Heart Button */}
+                        <button
+                          type="button"
+                          onClick={(e) => toggleWishlist(product, e)}
+                          className="w-7 h-7 rounded-full bg-slate-50 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer text-slate-400 hover:text-rose-500"
+                          title="نشان کردن در علاقه‌مندی‌ها"
+                        >
+                          <Heart
+                            className={`w-3.5 h-3.5 transition-colors ${isItemWishlisted ? "fill-rose-500 text-rose-500" : ""
+                              }`}
+                          />
+                        </button>
+                      </div>
+
+                      {/* Image from Database / R2 */}
+                      <div className="w-full h-36 rounded-2xl bg-slate-50 flex items-center justify-center overflow-hidden mb-2.5 relative group-hover:scale-102 transition-transform duration-300 border border-slate-100">
+                        <Image
+                          src={product.imageUrl}
+                          alt={product.name}
+                          fill
+                          sizes="(max-width: 768px) 50vw, 20vw"
+                          className="object-cover"
+                          unoptimized
+                        />
+                      </div>
+
+                      {/* Category & Brand */}
+                      <p className="text-[10px] text-slate-400 font-medium truncate mb-0.5">
+                        {product.brand ? `${product.brand}` : product.category}
+                      </p>
+
+                      {/* Title */}
+                      <h3 className="text-xs font-bold text-slate-800 line-clamp-2 leading-relaxed mb-2 group-hover:text-slate-950 transition-colors h-9">
+                        {product.name}
+                      </h3>
+
+                      {/* Real-time Inventory / Stock Badge (Mandatory Requirement) */}
+                      <div className="mb-2">
+                        {isAvailable ? (
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200/60 w-fit">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span>موجودی: {product.stock ?? 10} عدد</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200/60 w-fit">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                            <span>اتمام موجودی (ناموجود)</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Price & Add to Cart */}
+                    <div className="pt-2.5 border-t border-slate-100 space-y-2">
+                      <div className="flex items-baseline justify-between text-left">
+                        <span className="text-[10px] text-slate-400">قیمت:</span>
+                        <span className="text-xs sm:text-sm font-black text-slate-900 font-mono">
+                          {formatToman(effectivePrice)}
+                        </span>
+                      </div>
+
+                      {/* Add to Cart Button (Disabled if out of stock) */}
+                      {isAvailable ? (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="w-full rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white h-9 shadow-xs cursor-pointer flex items-center justify-center gap-1.5 transition-all"
+                          onClick={() => handleAddToCart(product)}
+                        >
+                          <ShoppingCart className="w-3.5 h-3.5" />
+                          <span>افزودن</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={true}
+                          className="w-full rounded-2xl text-xs font-bold bg-slate-100 text-slate-400 border-slate-200 h-9 cursor-not-allowed flex items-center justify-center gap-1.5"
+                        >
+                          <span>ناموجود</span>
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Button to view all products in the selected category */}
+          {allFiltered.length > 0 && (
+            <div className="text-center pt-6 pb-2">
+              <a
+                href={
+                  selectedCategoryId === "all"
+                    ? "/category/all"
+                    : `/category/${selectedCategoryId}`
+                }
+                className="inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white font-bold text-sm shadow-lg shadow-emerald-500/25 active:scale-98 transition-all cursor-pointer group"
+              >
+                <span>مشاهده تمام محصولات {currentCategoryLabel}</span>
+                <span className="bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold">
+                  {allFiltered.length} محصول
+                </span>
+                <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+              </a>
+            </div>
+          )}
+        </section>
+
+      </main>
+
+      {/* ================= 4. LUXURY 3D ANIMATED FOOTER (حرفه‌ای با لوگوی بدون پس‌زمینه) ================= */}
+      <footer className="mt-auto bg-gradient-to-b from-slate-900 via-[#071328] to-slate-950 text-slate-300 pt-14 pb-8 border-t border-slate-800 relative overflow-hidden">
+        {/* Subtle Ambient Background Light */}
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+
+          {/* Top 3D Feature Cards in Footer */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-10 border-b border-slate-800/80">
+
+            <div className="p-5 rounded-2xl bg-slate-800/60 backdrop-blur-md border border-slate-700/60 hover:border-emerald-500/60 hover:-translate-y-1 transition-all duration-300 shadow-xl shadow-black/20 flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                <Award className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">ضمانت ۱۰۰٪ اصالت دارو</h4>
+                <p className="text-[11px] text-slate-400">تأییدیه رسمی سازمان غذا و دارو</p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-800/60 backdrop-blur-md border border-slate-700/60 hover:border-cyan-500/60 hover:-translate-y-1 transition-all duration-300 shadow-xl shadow-black/20 flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0">
+                <Thermometer className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">زنجیره سرمایش ۲ تا ۸ درجه</h4>
+                <p className="text-[11px] text-slate-400">بسته‌بندی در محفظه استاندارد</p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-800/60 backdrop-blur-md border border-slate-700/60 hover:border-emerald-500/60 hover:-translate-y-1 transition-all duration-300 shadow-xl shadow-black/20 flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">پاسخگویی سریع و مطمئن</h4>
+                <p className="text-[11px] text-slate-400">مشاوره و پیگیری سفارش‌ها</p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-slate-800/60 backdrop-blur-md border border-slate-700/60 hover:border-indigo-500/60 hover:-translate-y-1 transition-all duration-300 shadow-xl shadow-black/20 flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
+                <Truck className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">ارسال اکسپرس به سراسر کشور</h4>
+                <p className="text-[11px] text-slate-400">بسته‌بندی کاملاً ایمن و بهداشتی</p>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Main Footer Links & Info */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
+
+            {/* Column 1: Brand & Logo */}
+            <div className="space-y-4 md:col-span-1">
+              <div className="flex items-center gap-3 text-white">
+                <div className="w-12 h-12 relative shrink-0">
+                  <Image
+                    src="/br_logo.png"
+                    alt="داروخانه آنلاین AZ"
+                    fill
+                    className="object-contain"
+                    unoptimized
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-lg font-black text-white">داروخانه آنلاین AZ</span>
+                  <span className="text-[10px] text-slate-400 font-medium">مرکز تخصصی مکمل‌ها و سلامت</span>
+                </div>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                داروخانه آنلاین AZ Drug Store به عنوان یکی از مراکز پیشرو در ارائه مکمل‌های تخصصی، ویتامین‌ها و تجهیزات با تضمین اصالت و سلامت کالا فعالیت می‌نماید. سلامت شما اولویت ماست.
+              </p>
+              <div className="flex items-center gap-2 text-xs text-[#00B074] font-bold">
+                <PhoneCall className="w-4 h-4 text-[#00B074]" />
+                <span>پشتیبانی تلفنی: ۰۲۱-۸۸۹۹۰۰۲۴</span>
+              </div>
+            </div>
+
+            {/* Column 2: Quick Links */}
+            <div>
+              <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#00B074]" />
+                <span>دسترسی سریع</span>
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-400">
+                <li><a href="#categories-section" className="hover:text-[#00B074] transition-colors">دسته‌بندی‌های اصلی داروخانه</a></li>
+                <li><a href="#products-section" className="hover:text-[#00B074] transition-colors">۵ داروی پرفروش</a></li>
+                <li><button onClick={() => setIsAuthModalOpen(true)} className="hover:text-[#00B074] transition-colors text-right cursor-pointer">ورود به حساب و ثبت‌نام</button></li>
+                <li><button onClick={() => setIsCartOpen(true)} className="hover:text-[#00B074] transition-colors text-right cursor-pointer">پیگیری سبد خرید</button></li>
+              </ul>
+            </div>
+
+            {/* Column 3: Quality Standards */}
+            <div>
+              <h4 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#00B074]" />
+                <span>استانداردهای سلامت</span>
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-400">
+                <li><span className="text-slate-400">کنترل دقیق تاریخ انقضا و سری ساخت</span></li>
+                <li><span className="text-slate-400">پروتکل نگهداری در زنجیره سرمایش</span></li>
+                <li><span className="text-slate-400">بسته‌بندی بهداشتی، عایق و پلمپ</span></li>
+                <li><span className="text-slate-400">تضمین اصالت صددرصدی TTAC</span></li>
+              </ul>
+            </div>
+
+            {/* Column 4: Official Certificates */}
+            <div className="space-y-3">
+              <h4 className="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                <Award className="w-4 h-4 text-[#00B074]" />
+                <span>مجوزها و نمادهای اعتماد</span>
+              </h4>
+              <p className="text-xs text-slate-400">دارای تاییدیه رسمی دانشگاه علوم پزشکی و سازمان غذا و دارو</p>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="h-16 rounded-2xl bg-slate-800/80 border border-slate-700/80 flex flex-col items-center justify-center p-2 text-center text-[10px] text-slate-300 shadow-md">
+                  <ShieldCheck className="w-5 h-5 text-[#00B074] mb-1" />
+                  <span>سیب سلامت</span>
+                </div>
+                <div className="h-16 rounded-2xl bg-slate-800/80 border border-slate-700/80 flex flex-col items-center justify-center p-2 text-center text-[10px] text-slate-300 shadow-md">
+                  <Award className="w-5 h-5 text-[#00B074] mb-1" />
+                  <span>پروانه رسمی</span>
+                </div>
+                <div className="h-16 rounded-2xl bg-slate-800/80 border border-slate-700/80 flex flex-col items-center justify-center p-2 text-center text-[10px] text-slate-300 shadow-md">
+                  <HeartPulse className="w-5 h-5 text-rose-400 mb-1" />
+                  <span>غذا و دارو</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Bottom Copyright */}
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>تمامی حقوق این سامانه متعلق به داروخانه آنلاین AZ Drug Store می‌باشد © ۱۴۰۳ - ۲۰۲۶</p>
+            <p className="text-[11px] text-slate-500">سامانه خدمات دارویی و بهداشتی با استانداردهای نوین سلامت</p>
+          </div>
+
+        </div>
+      </footer>
+
+      {/* ================= SLIDE-OVER CART & MULTI-STEP CHECKOUT DRAWER ================= */}
+      {isCartOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity">
+          {/* Click backdrop to close */}
+          <div className="absolute inset-0" onClick={() => setIsCartOpen(false)} />
+
+          {/* Drawer pinned strictly to LEFT edge (Matching Left Header Cart Button) */}
+          <div className="fixed top-0 bottom-0 left-0 w-full max-w-lg bg-white h-full shadow-2xl flex flex-col p-5 sm:p-6 animate-in slide-in-from-left duration-300 overflow-y-auto z-10">
+
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold">
+                  <ShoppingCart className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    {checkoutStep === 1 && "سبد خرید شما"}
+                    {checkoutStep === 2 && "اطلاعات تحویل و گیرنده"}
+                    {checkoutStep === 3 && "پرداخت کارت به کارت و فیش"}
+                    {checkoutStep === 4 && "تأیید نهایی سفارش"}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {checkoutStep === 1 && `${totalItems} قلم کالای انتخابی`}
+                    {checkoutStep === 2 && "مرحله ۲ از ۳: ثبت آدرس دقیق"}
+                    {checkoutStep === 3 && "مرحله ۳ از ۳: انتقال وجه و آپلود فیش"}
+                    {checkoutStep === 4 && "سفارش شما با موفقیت ثبت شد"}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  setIsCartOpen(false);
+                  if (checkoutStep === 4) setCheckoutStep(1);
+                }}
+                className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Stepper Progress Indicator */}
+            {cartStore.items.length > 0 && checkoutStep < 4 && (
+              <div className="py-3 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
+                <button
+                  onClick={() => setCheckoutStep(1)}
+                  className={`flex items-center gap-1 cursor-pointer ${checkoutStep >= 1 ? "text-slate-900" : "text-slate-400"
+                    }`}
+                >
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${checkoutStep >= 1 ? "bg-slate-900 text-white" : "bg-slate-200 text-slate-600"
+                    }`}>۱</span>
+                  <span>اقلام</span>
+                </button>
+                <div className={`h-0.5 flex-1 mx-2 ${checkoutStep >= 2 ? "bg-slate-900" : "bg-slate-200"}`} />
+                <button
+                  onClick={() => setCheckoutStep(2)}
+                  className={`flex items-center gap-1 cursor-pointer ${checkoutStep >= 2 ? "text-slate-900" : "text-slate-400"
+                    }`}
+                >
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${checkoutStep >= 2 ? "bg-slate-900 text-white" : "bg-slate-200 text-slate-600"
+                    }`}>۲</span>
+                  <span>مشخصات و آدرس</span>
+                </button>
+                <div className={`h-0.5 flex-1 mx-2 ${checkoutStep >= 3 ? "bg-slate-900" : "bg-slate-200"}`} />
+                <button
+                  onClick={() => {
+                    if (firstName && lastName && customerPhone && customerAddress) {
+                      setCheckoutStep(3);
+                    } else {
+                      toast.error("لطفاً ابتدا مشخصات و آدرس را تکمیل کنید.");
+                    }
+                  }}
+                  className={`flex items-center gap-1 cursor-pointer ${checkoutStep >= 3 ? "text-slate-900" : "text-slate-400"
+                    }`}
+                >
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${checkoutStep >= 3 ? "bg-slate-900 text-white" : "bg-slate-200 text-slate-600"
+                    }`}>۳</span>
+                  <span>کارت به کارت و فیش</span>
+                </button>
+              </div>
+            )}
+
+            {/* STEP 1: CART ITEMS REVIEW */}
+            {checkoutStep === 1 && (
+              <div className="flex-1 flex flex-col justify-between py-4">
+                <div className="space-y-3 overflow-y-auto flex-1 pr-1">
+                  {cartStore.items.length === 0 ? (
+                    <div className="text-center py-16 text-slate-400 space-y-2">
+                      <ShoppingCart className="w-12 h-12 mx-auto mb-2 text-slate-300" />
+                      <p className="text-sm font-bold text-slate-600">سبد خرید شما خالی است.</p>
+                      <p className="text-xs text-slate-400">می‌توانید از اقلام پرفروش بالا، کالاهای مورد نظر خود را اضافه نمایید.</p>
+                    </div>
+                  ) : (
+                    cartStore.items.map((item) => (
+                      <div
+                        key={item.productId}
+                        className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/90 hover:border-slate-300 transition-all flex items-center justify-between gap-3 shadow-xs"
+                      >
+                        <div className="space-y-1 flex-1">
+                          <h4 className="text-xs font-bold text-slate-900 line-clamp-1">{item.name}</h4>
+                          <p className="text-xs font-black text-slate-900 font-mono">
+                            {formatToman((item.discountPrice ?? item.price) * item.quantity)}
+                          </p>
+                          <span className="text-[10px] text-slate-400 font-mono">
+                            فی: {formatToman(item.discountPrice ?? item.price)}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => cartStore.updateQuantity(item.productId, item.quantity - 1)}
+                            className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-rose-600 transition-colors cursor-pointer"
+                            title="کاهش تعداد"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="text-xs font-bold w-5 text-center font-mono text-slate-800">
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() => cartStore.updateQuantity(item.productId, item.quantity + 1)}
+                            className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                            title="افزایش تعداد"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {cartStore.items.length > 0 && (
+                  <div className="pt-4 border-t border-slate-100 space-y-3 mt-4">
+                    <div className="flex items-center justify-between text-sm font-bold text-slate-900 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                      <span>مبلغ کل فاکتور:</span>
+                      <span className="text-base font-black text-slate-900 font-mono">
+                        {formatToman(totalToman)}
+                      </span>
+                    </div>
+
+                    <Button
+                      variant="primary"
+                      onClick={() => setCheckoutStep(2)}
+                      className="w-full h-12 rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                    >
+                      <span>تکمیل مشخصات و آدرس تحویل</span>
+                      <ArrowLeft className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* STEP 2: CUSTOMER & DELIVERY ADDRESS DETAILS */}
+            {checkoutStep === 2 && (
+              <div className="flex-1 flex flex-col justify-between py-4 space-y-4">
+                <div className="space-y-4 overflow-y-auto flex-1 pr-1">
+
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>مشخصات تحویل‌گیرنده را جهت ارسال دقیق بسته وارد نمایید.</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">
+                        نام *
+                      </label>
+                      <Input
+                        type="text"
+                        placeholder="مثال: علی"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        required
+                        className="h-11 text-xs rounded-xl bg-white border-slate-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">
+                        نام خانوادگی *
+                      </label>
+                      <Input
+                        type="text"
+                        placeholder="مثال: طالع زاده"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        required
+                        className="h-11 text-xs rounded-xl bg-white border-slate-200"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                      شماره تماس همراه (جهت هماهنگی پیک) *
+                    </label>
+                    <Input
+                      type="tel"
+                      placeholder="مثال: 09123456789"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      required
+                      dir="ltr"
+                      className="h-11 text-xs rounded-xl bg-white border-slate-200 font-mono text-left"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                      آدرس دقیق پستی منزل یا محل تحویل *
+                    </label>
+                    <textarea
+                      placeholder="مثال: تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۱۲، واحد ۴"
+                      value={customerAddress}
+                      onChange={(e) => setCustomerAddress(e.target.value)}
+                      required
+                      rows={3}
+                      className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                      آدرس ایمیل <span className="text-slate-400 font-normal">(اختیاری)</span>
+                    </label>
+                    <Input
+                      type="email"
+                      placeholder="ali.talezadeh@example.com"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      dir="ltr"
+                      className="h-11 text-xs rounded-xl bg-white border-slate-200 font-mono text-left"
+                    />
+                  </div>
+
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex items-center gap-2">
+                  <button
+                    onClick={() => setCheckoutStep(1)}
+                    className="h-12 px-4 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    بازگشت
+                  </button>
+                  <Button
+                    variant="primary"
+                    onClick={() => {
+                      if (!firstName.trim() || !lastName.trim()) {
+                        toast.error("لطفاً نام و نام خانوادگی خود را وارد کنید.");
+                        return;
+                      }
+                      if (!customerPhone.trim() || customerPhone.length < 10) {
+                        toast.error("لطفاً شماره تماس همراه معتبر وارد کنید.");
+                        return;
+                      }
+                      if (!customerAddress.trim()) {
+                        toast.error("لطفاً آدرس دقیق تحویل را وارد کنید.");
+                        return;
+                      }
+                      setCheckoutStep(3);
+                    }}
+                    className="flex-1 h-12 rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>ادامه به کارت به کارت</span>
+                    <ArrowLeft className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: CARD-TO-CARD PAYMENT & RECEIPT UPLOAD */}
+            {checkoutStep === 3 && (
+              <div className="flex-1 flex flex-col justify-between py-4 space-y-4">
+                <div className="space-y-4 overflow-y-auto flex-1 pr-1">
+
+                  {/* Amount to pay */}
+                  <div className="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-700">مبلغ کل قابل انتقال:</span>
+                    <span className="text-base font-black text-slate-900 font-mono">
+                      {formatToman(totalToman)}
+                    </span>
+                  </div>
+
+                  {/* 3D Realistic Bank Debit Card (Matching Emerald Theme) */}
+                  <div className="relative rounded-3xl p-6 bg-gradient-to-tr from-emerald-950 via-slate-900 to-slate-950 text-white shadow-xl border border-emerald-500/30 space-y-5 overflow-hidden">
+                    <div className="flex items-center justify-between relative z-10">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="w-5 h-5 text-emerald-400" />
+                        <span className="text-sm font-extrabold tracking-wide text-emerald-100">
+                          {bankAccount.bankName}
+                        </span>
+                      </div>
+                      <div className="w-10 h-7 rounded-md bg-gradient-to-r from-amber-300 via-amber-200 to-amber-400 border border-amber-500/60 shadow-xs flex items-center justify-center">
+                        <div className="w-7 h-4 border-t border-b border-amber-600/50" />
+                      </div>
+                    </div>
+
+                    {/* Card Number */}
+                    <div className="space-y-1 relative z-10">
+                      <div className="text-[10px] text-slate-400">شماره کارت جهت واریز:</div>
+                      <div className="flex items-center justify-between bg-black/40 p-2.5 rounded-xl border border-white/10">
+                        <span className="text-base sm:text-lg font-mono font-bold tracking-widest text-emerald-200">
+                          {bankAccount.cardNumber ? bankAccount.cardNumber.replace(/(\d{4})/g, "$1 ").trim() : "---"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleCopyCard}
+                          className="px-2.5 py-1 rounded-lg bg-[#00B074]/80 hover:bg-[#00B074] text-white text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                          title="کپی شماره کارت"
+                        >
+                          {copiedCard ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-300" />
+                              <span className="text-emerald-300">کپی شد</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>کپی کارت</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Account Holder & Sheba */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs relative z-10 pt-1">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">نام صاحب حساب:</span>
+                        <span className="font-bold text-white text-sm">{bankAccount.accountHolder || "---"}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-400 block">شماره شبا:</span>
+                        <div className="flex items-center gap-1 font-mono text-[11px] text-emerald-200">
+                          <span className="truncate">{bankAccount.iban || "---"}</span>
+                          {bankAccount.iban && (
+                            <button
+                              type="button"
+                              onClick={handleCopyIban}
+                              className="text-emerald-400 hover:text-white p-0.5 cursor-pointer"
+                              title="کپی شماره شبا"
+                            >
+                              {copiedIban ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Upload Receipt Section */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <UploadCloud className="w-4 h-4 text-sky-600" />
+                        <span>تصویر یا اسکرین‌شات رسید واریز بانکی</span>
+                      </label>
+                      <span className="text-[10px] text-slate-400">آپلود در فضای ابری</span>
+                    </div>
+
+                    <div className="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:bg-white transition-colors cursor-pointer relative bg-white">
+                      <input
+                        type="file"
+                        accept="image/*,.pdf"
+                        onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) {
+                            handleReceiptUpload(e.target.files[0]);
+                          }
+                        }}
+                        className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                      />
+                      {receiptPreview ? (
+                        <div className="space-y-2">
+                          <div className="w-20 h-20 relative mx-auto rounded-lg overflow-hidden border border-slate-200 shadow-sm">
+                            <Image
+                              src={receiptPreview}
+                              alt="پیش‌نمایش رسید واریز"
+                              fill
+                              className="object-cover"
+                              unoptimized
+                            />
+                          </div>
+                          <p className="text-xs font-bold text-emerald-700 flex items-center justify-center gap-1">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                            {isUploadingReceipt ? "در حال ذخیره در فضای ابری..." : "رسید با موفقیت انتخاب شد"}
+                          </p>
+                          <p className="text-[10px] text-slate-400">برای تغییر عکس کلیک کنید</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <UploadCloud className="w-8 h-8 text-slate-400 mx-auto" />
+                          <p className="text-xs font-bold text-slate-700">
+                            برای انتخاب عکس رسید کلیک کنید یا فایل را بکشید
+                          </p>
+                          <p className="text-[10px] text-slate-400">عکس فیش، اسکرین‌شات اپ بانکی یا رسید اینترنتی</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex items-center gap-2">
+                  <button
+                    onClick={() => setCheckoutStep(2)}
+                    className="h-12 px-4 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    ویرایش مشخصات
+                  </button>
+                  <Button
+                    variant="primary"
+                    disabled={isSubmittingOrder || isUploadingReceipt}
+                    onClick={handleCompleteOrder}
+                    className="flex-1 h-12 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <CheckCircle className="w-4 h-4" />
+                    <span>{isSubmittingOrder ? "در حال ثبت نهایی..." : "تأیید پرداخت و ثبت سفارش"}</span>
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4: ORDER CONFIRMED SUCCESS RECEIPT */}
+            {checkoutStep === 4 && (
+              <div className="flex-1 flex flex-col justify-between py-6 text-center space-y-6">
+                <div className="space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-sm">
+                    <CheckCircle2 className="w-10 h-10" />
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-bold text-slate-900">سفارش شما با موفقیت ثبت گردید!</h3>
+                    <p className="text-xs text-slate-500">
+                      مشخصات سفارش، لیست داروها و فیش واریزی به ربات تلگرام ارسال شد.
+                    </p>
+                  </div>
+
+                  {/* Order Tracking Box */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-right">
+                    <div className="flex items-center justify-between text-xs border-b border-slate-200/80 pb-2">
+                      <span className="text-slate-500">کد رهگیری فاکتور:</span>
+                      <span className="font-mono font-bold text-slate-900 text-sm">
+                        #{completedOrderNumber}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs border-b border-slate-200/80 pb-2">
+                      <span className="text-slate-500">تحویل‌گیرنده:</span>
+                      <span className="font-bold text-slate-800">{firstName} {lastName}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs border-b border-slate-200/80 pb-2">
+                      <span className="text-slate-500">شماره تماس:</span>
+                      <span className="font-mono text-slate-800">{customerPhone}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-500">مبلغ پرداخت‌شده:</span>
+                      <span className="font-bold text-emerald-700 font-mono">
+                        {formatToman(totalToman)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
+                    بسته دارویی شما آماده شده و با پیک اکسپرس به آدرس ثبت‌شده ارسال خواهد شد.
+                  </p>
+                </div>
+
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setIsCartOpen(false);
+                    setCheckoutStep(1);
+                  }}
+                  className="w-full h-12 rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md cursor-pointer"
+                >
+                  بستن و ادامه خرید در داروخانه
+                </Button>
+              </div>
+            )}
+
+          </div>
+        </div>
+      )}
+
+      {/* ================= SLIDE-OVER WISHLIST DRAWER (Opens from LEFT) ================= */}
+      {isWishlistOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in">
+          {/* Click backdrop to close */}
+          <div className="absolute inset-0" onClick={() => setIsWishlistOpen(false)} />
+
+          <div className="fixed top-0 bottom-0 left-0 w-full max-w-md bg-white h-full shadow-2xl flex flex-col p-5 sm:p-6 animate-in slide-in-from-left duration-300 overflow-y-auto z-50">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
+                  <Heart className="w-5 h-5 fill-rose-500" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-slate-900">لیست علاقه‌مندی‌ها</h3>
+                  <p className="text-[10px] text-slate-400 font-mono">{wishlist.length} داروی نشان‌شده</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setIsWishlistOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* List */}
+            {wishlist.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center py-16 text-center space-y-3">
+                <div className="w-16 h-16 rounded-3xl bg-rose-50 text-rose-400 flex items-center justify-center">
+                  <Heart className="w-8 h-8" />
+                </div>
+                <h4 className="text-sm font-bold text-slate-800">لیست علاقه‌مندی‌های شما خالی است</h4>
+                <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
+                  داروها و مکمل‌های مورد نظر خود را با کلیک روی آیکون قلب نشان کنید تا در این بخش سریع به آن‌ها دسترسی داشته باشید.
+                </p>
+                <button
+                  onClick={() => setIsWishlistOpen(false)}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  مشاهده کاتالوگ داروها
+                </button>
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto py-4 space-y-3 divide-y divide-slate-100">
+                {wishlist.map((item) => (
+                  <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3">
+                    <div className="w-16 h-16 rounded-xl bg-slate-50 border border-slate-100 shrink-0 relative overflow-hidden">
+                      <Image src={item.imageUrl} alt={item.name} fill className="object-cover" unoptimized />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-xs font-bold text-slate-900 truncate">{item.name}</h4>
+                      <p className="text-[10px] text-slate-400 truncate">{item.category}</p>
+                      <div className="text-xs font-black text-slate-900 font-mono mt-1">
+                        {formatToman(item.discountPrice ?? item.price)}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1.5 shrink-0">
+                      <Button
+                        size="sm"
+                        disabled={!item.inStock || (item.stock !== undefined && item.stock <= 0)}
+                        onClick={() => {
+                          handleAddToCart(item);
+                          toast.success(`${item.name} به سبد خرید افزوده شد`);
+                        }}
+                        className="h-8 px-2.5 text-[11px] font-bold bg-[#00B074] hover:bg-emerald-600 text-white rounded-xl cursor-pointer"
+                      >
+                        <ShoppingCart className="w-3.5 h-3.5 ml-1" />
+                        <span>خرید</span>
+                      </Button>
+                      <button
+                        onClick={() => toggleWishlist(item)}
+                        className="text-[10px] text-rose-500 hover:text-rose-700 flex items-center justify-center gap-1 cursor-pointer py-0.5"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>حذف</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ================= AUTHENTICATION MODAL (LOGIN & SIGN UP) ================= */}
+      {isAuthModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 relative animate-in fade-in zoom-in-95 duration-200">
+            <button
+              onClick={() => setIsAuthModalOpen(false)}
+              className="absolute top-5 left-5 text-slate-400 hover:text-slate-700 transition-colors p-1.5 rounded-full hover:bg-slate-100 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="text-center space-y-2 pt-1">
+              <div className="w-12 h-12 relative mx-auto mb-2">
+                <Image
+                  src="/br_logo.png"
+                  alt="داروخانه آنلاین AZ"
+                  fill
+                  className="object-contain"
+                  unoptimized
+                />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900">
+                {authMode === "login" ? "ورود به حساب کاربری" : "ثبت‌نام در داروخانه AZ"}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {authMode === "login"
+                  ? "شماره موبایل و رمز عبور خود را وارد نمایید"
+                  : "اطلاعات خود را جهت عضویت و ثبت سفارش وارد کنید"}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl">
+              <button
+                type="button"
+                onClick={() => setAuthMode("login")}
+                className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${authMode === "login"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-800"
+                  }`}
+              >
+                ورود به حساب
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode("signup")}
+                className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${authMode === "signup"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-800"
+                  }`}
+              >
+                ثبت‌نام جدید
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!authPhone) {
+                  toast.error("لطفاً شماره موبایل خود را وارد نمایید.");
+                  return;
+                }
+                const displayName = authName || "کاربر گرامی";
+                setLoggedInUser(displayName);
+                setIsAuthModalOpen(false);
+                toast.success(
+                  authMode === "login"
+                    ? `خوش آمدید، ${displayName}!`
+                    : `ثبت‌نام شما با موفقیت انجام شد!`
+                );
+              }}
+              className="space-y-4"
+            >
+              {authMode === "signup" && (
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    نام و نام خانوادگی *
+                  </label>
+                  <Input
+                    type="text"
+                    placeholder="مثال: علی طالع زاده"
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    required
+                    className="h-11 rounded-xl text-xs bg-slate-50 border-slate-200"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  شماره موبایل *
+                </label>
+                <Input
+                  type="tel"
+                  placeholder="مثال: 09123456789"
+                  value={authPhone}
+                  onChange={(e) => setAuthPhone(e.target.value)}
+                  required
+                  dir="ltr"
+                  className="h-11 rounded-xl text-xs bg-slate-50 border-slate-200 font-mono text-left"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">
+                  رمز عبور *
+                </label>
+                <Input
+                  type="password"
+                  placeholder="••••••••"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  required
+                  dir="ltr"
+                  className="h-11 rounded-xl text-xs bg-slate-50 border-slate-200 font-mono text-left"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs h-11 shadow-sm cursor-pointer"
+              >
+                {authMode === "login" ? "ورود به حساب کاربری" : "تکمیل ثبت‌نام و ورود"}
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

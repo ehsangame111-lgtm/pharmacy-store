@@ -54,3 +54,7 @@ next-env.d.ts
 .system_generated/
 map.txt
 admin/public/uploads/
+
+# Local Netlify folder
+.netlify
+**/.netlify

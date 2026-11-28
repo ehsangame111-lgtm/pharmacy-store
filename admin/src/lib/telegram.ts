@@ -1,3 +1,5 @@
+import { getFileBufferFromR2 } from "@/lib/r2";
+
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 
 export async function getLatestChatId(): Promise<string | number | null> {
@@ -56,44 +58,55 @@ export async function sendTelegramMessage(
   }
 }
 
-export async function notifyNewOrder(order: {
-  orderNumber: string;
-  customerName?: string;
-  phone?: string;
-  address?: string;
-  totalAmountToman: number;
-  items: Array<{ name: string; quantity: number; priceToman: number }>;
-  paymentStatus?: string;
-}) {
-  const itemsText = order.items
-    .map(
-      (item, idx) =>
-        `   ${idx + 1}. <b>${item.name}</b> (${item.quantity} عدد) - ${new Intl.NumberFormat(
-          "fa-IR"
-        ).format(item.priceToman)} تومان`
-    )
-    .join("\n");
+/**
+ * Send an actual photo to Telegram (with caption)
+ */
+export async function sendTelegramPhoto(
+  photoBufferOrUrl: Buffer | string,
+  caption: string,
+  parseMode: "HTML" | "Markdown" = "HTML"
+) {
+  try {
+    const chatId = await getLatestChatId();
+    if (!chatId) {
+      console.warn("⚠️ Telegram: No chat ID found.");
+      return { success: false, error: "No chat ID found" };
+    }
 
-  const totalFormatted = new Intl.NumberFormat("fa-IR").format(order.totalAmountToman);
-  const rialFormatted = new Intl.NumberFormat("fa-IR").format(order.totalAmountToman * 10);
+    const trimmedCaption = caption.length > 1024 ? caption.slice(0, 1020) + "..." : caption;
 
-  const message = `🛍️ <b>سفارش جدید در داروخانه آنلاین AZ Drug Store</b>
-━━━━━━━━━━━━━━━━━━━━━
-🆔 <b>کد رهگیری سفارش:</b> <code>#${order.orderNumber}</code>
-👤 <b>نام مشتری:</b> ${order.customerName || "کاربر مهمان"}
-📞 <b>شماره تماس:</b> <code>${order.phone || "ثبت نشده"}</code>
-📍 <b>آدرس تحویل:</b> ${order.address || "تهران - ارسال اکسپرس"}
-💳 <b>وضعیت پرداخت:</b> ${order.paymentStatus || "موفق (درگاه پرداخت آنلاین)"}
-💰 <b>مبلغ کل فاکتور:</b>
-👉 <b>${totalFormatted} تومان</b> (${rialFormatted} ریال)
+    let buffer: Buffer | null = null;
+    if (Buffer.isBuffer(photoBufferOrUrl)) {
+      buffer = photoBufferOrUrl;
+    } else if (typeof photoBufferOrUrl === "string") {
+      buffer = await getFileBufferFromR2(photoBufferOrUrl);
+    }
 
-📦 <b>اقلام سفارش داده شده:</b>
-${itemsText}
+    if (buffer) {
+      const formData = new FormData();
+      formData.append("chat_id", String(chatId));
+      formData.append(
+        "photo",
+        new Blob([new Uint8Array(buffer)], { type: "image/jpeg" }),
+        "receipt.jpg"
+      );
+      formData.append("caption", trimmedCaption);
+      formData.append("parse_mode", parseMode);
 
-⏰ <b>زمان ثبت سفارش:</b> ${new Date().toLocaleDateString("fa-IR")} - ساعت ${new Date().toLocaleTimeString("fa-IR")}
-━━━━━━━━━━━━━━━━━━━━━
-👨‍⚕️ <b>سیستم انبارداری و ارسال دارو:</b>
-🔗 <a href="http://localhost:3001">ورود به پنل مدیریت و چاپ فاکتور</a>`;
+      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.ok) {
+        return { success: true, result: data.result, chatId };
+      }
+      console.warn("Telegram sendPhoto upload failed:", data);
+    }
 
-  return sendTelegramMessage(message, "HTML");
+    return sendTelegramMessage(caption, parseMode);
+  } catch (err: any) {
+    console.error("sendTelegramPhoto error:", err);
+    return sendTelegramMessage(caption, parseMode);
+  }
 }

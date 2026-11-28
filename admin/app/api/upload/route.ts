@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToR2 } from "@/lib/r2";
-import fs from "fs/promises";
-import path from "path";
 
 export const dynamic = "force-dynamic";
 
@@ -25,42 +23,23 @@ export async function POST(request: NextRequest) {
     const filenameOnly = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
     const key = `${folder}/${filenameOnly}`;
 
-    // 1. Save locally to admin and storefront public directories
-    try {
-      const adminUploadDir = path.join(process.cwd(), "public", "uploads", folder);
-      await fs.mkdir(adminUploadDir, { recursive: true });
-      await fs.writeFile(path.join(adminUploadDir, filenameOnly), buffer);
+    // Upload directly and purely to Cloudflare R2
+    const r2Result = await uploadToR2(buffer, key, file.type || "image/jpeg");
 
-      const storefrontUploadDir = path.join(process.cwd(), "..", "storefront", "public", "uploads", folder);
-      await fs.mkdir(storefrontUploadDir, { recursive: true });
-      await fs.writeFile(path.join(storefrontUploadDir, filenameOnly), buffer);
-    } catch (fsErr) {
-      console.warn("Local storage write warning:", fsErr);
-    }
-
-    // 2. Also upload to Cloudflare R2 backup
-    let r2Url = "";
-    try {
-      const result = await uploadToR2(buffer, key, file.type || "image/jpeg");
-      r2Url = result.url;
-    } catch (r2Err) {
-      console.warn("R2 upload warning:", r2Err);
-    }
-
-    // Return the reliable direct static upload URL
-    const localUrl = `/uploads/${key}`;
+    // Unified media proxy URL that works seamlessly across domains and localhost
+    const mediaUrl = `/api/media/${key}`;
 
     return NextResponse.json({
       success: true,
-      url: localUrl,
-      r2Url,
+      url: mediaUrl,
+      r2Url: r2Result.url,
       key,
       bucket: "az-drug-store",
     });
   } catch (error: any) {
-    console.error("Admin upload error:", error);
+    console.error("Cloudflare R2 upload error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "خطا در پردازش و ذخیره تصویر" },
+      { success: false, error: error.message || "خطا در آپلود فایل در فضای ابری Cloudflare R2" },
       { status: 500 }
     );
   }

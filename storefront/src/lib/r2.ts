@@ -49,6 +49,32 @@ export async function uploadToR2(
 }
 
 /**
+ * Retrieve a file buffer directly from Cloudflare R2 using S3Client
+ */
+export async function getFileBufferFromR2(key: string): Promise<Buffer | null> {
+  try {
+    const cleanKey = key
+      .replace(/^https?:\/\/[^/]+\//, "")
+      .replace(/^\/+/, "")
+      .replace(/^api\/media\//, "")
+      .replace(/^uploads\//, "");
+
+    const command = new GetObjectCommand({
+      Bucket: R2_BUCKET,
+      Key: cleanKey,
+    });
+
+    const response = await r2Client.send(command);
+    if (!response.Body) return null;
+    const byteArray = await response.Body.transformToByteArray();
+    return Buffer.from(byteArray);
+  } catch (error) {
+    console.warn("Cloudflare R2 GetObject warning:", error);
+    return null;
+  }
+}
+
+/**
  * Generate a pre-signed URL for direct client-side upload to Cloudflare R2
  */
 export async function getPresignedR2UploadUrl(

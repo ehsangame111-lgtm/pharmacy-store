@@ -22,10 +22,12 @@ export async function POST(request: NextRequest) {
     const uniqueKey = `receipts/${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
 
     const r2Result = await uploadToR2(buffer, uniqueKey, file.type || "image/jpeg");
+    const mediaUrl = `/api/media/${uniqueKey}`;
 
     return NextResponse.json({
       success: true,
-      url: r2Result.url,
+      url: mediaUrl,
+      r2Url: r2Result.url,
       key: r2Result.key,
     });
   } catch (error: any) {

@@ -52,6 +52,14 @@ import { formatToman, formatRial } from "@/lib/utils";
 import { toast } from "sonner";
 import { ShippingLabelManager } from "@/components/shipping-labels/shipping-label-manager";
 
+function getSafeMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  return url
+    .replace(/^https?:\/\/pub-az-drug-store\.r2\.dev\//, "/api/media/")
+    .replace(/^https?:\/\/[^/]+\.r2\.dev\//, "/api/media/")
+    .replace(/^\/uploads\//, "/api/media/");
+}
+
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<
     | "dashboard"
@@ -1911,10 +1919,22 @@ export default function AdminDashboardPage() {
                                 <button
                                   type="button"
                                   onClick={() => setSelectedReceipt(ord)}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30 text-[11px] font-bold transition-all shadow-xs cursor-pointer"
+                                  className="inline-flex items-center gap-2 px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700/80 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold transition-all shadow-xs cursor-pointer group"
                                 >
-                                  <Eye className="w-3.5 h-3.5 text-sky-400" />
-                                  <span>مشاهده فیش</span>
+                                  <div className="w-8 h-8 rounded-lg overflow-hidden relative shrink-0 border border-emerald-500/40 bg-slate-950">
+                                    <Image
+                                      src={getSafeMediaUrl(ord.receiptUrl)}
+                                      alt="فیش"
+                                      fill
+                                      className="object-cover group-hover:scale-110 transition-transform"
+                                      unoptimized
+                                    />
+                                  </div>
+                                  <div className="flex flex-col text-right">
+                                    <span>مشاهده فیش</span>
+                                    <span className="text-[9px] text-emerald-400 font-normal">کلیک بزرگ‌نمایی</span>
+                                  </div>
+                                  <Eye className="w-3.5 h-3.5 text-emerald-400 mr-1 shrink-0" />
                                 </button>
                               ) : (
                                 <span className="text-[10px] text-slate-500 px-2 py-0.5 rounded bg-slate-800">
@@ -2448,13 +2468,13 @@ export default function AdminDashboardPage() {
                   <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                     <span className="text-slate-400">Account ID:</span>
                     <p className="text-sm font-mono font-bold text-white truncate">
-                      1c6ed52109e4470a75330dbe72b72236
+                      ••••••••••••••••••••••••••••••••
                     </p>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                     <span className="text-slate-400">S3 API Endpoint:</span>
-                    <p className="text-xs font-mono font-bold text-sky-400 truncate">
-                      https://1c6ed52109e4470a75330dbe72b72236.r2.cloudflarestorage.com
+                    <p className="text-xs font-mono font-bold text-emerald-400 truncate">
+                      https://[account-id].r2.cloudflarestorage.com
                     </p>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
@@ -3300,7 +3320,7 @@ export default function AdminDashboardPage() {
             <div className="w-full h-80 rounded-2xl bg-slate-950 overflow-hidden relative border border-slate-800 flex items-center justify-center">
               {selectedReceipt.receiptUrl ? (
                 <Image
-                  src={selectedReceipt.receiptUrl}
+                  src={getSafeMediaUrl(selectedReceipt.receiptUrl)}
                   alt="فیش واریزی"
                   fill
                   className="object-contain"
@@ -3343,13 +3363,13 @@ export default function AdminDashboardPage() {
               {selectedReceipt.receiptUrl && (
                 <div className="pt-2 text-left">
                   <a
-                    href={selectedReceipt.receiptUrl}
+                    href={getSafeMediaUrl(selectedReceipt.receiptUrl)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] text-sky-400 hover:underline"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 text-[11px] text-emerald-400 border border-emerald-500/30 hover:bg-slate-700 transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    مشاهده تصویر فیش با سایز اصلی در Cloudflare R2
+                    مشاهده تصویر فیش با سایز اصلی در فضای ابری
                   </a>
                 </div>
               )}

@@ -171,13 +171,20 @@ export function HomeClient({
 
   // Detailed Checkout States
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3 | 4>(1);
-  const [firstName, setFirstName] = useState("علی");
-  const [lastName, setLastName] = useState("طالع زاده");
-  const [customerPhone, setCustomerPhone] = useState("09123456789");
-  const [customerAddress, setCustomerAddress] = useState("تهران، خیابان ولیعصر، بالاتر از میدان ونک");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [completedOrderNumber, setCompletedOrderNumber] = useState<string | null>(null);
+
+  const isStep2Valid = Boolean(
+    firstName.trim().length > 0 &&
+    lastName.trim().length > 0 &&
+    customerPhone.trim().length >= 10 &&
+    customerAddress.trim().length >= 5
+  );
 
   // Bank Account & Receipt States (Directly From Database)
   const [bankAccount, setBankAccount] = useState<BankAccountInfo>(
@@ -196,6 +203,7 @@ export function HomeClient({
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
   const [uploadedReceiptUrl, setUploadedReceiptUrl] = useState<string | null>(null);
+  const isStep3Valid = Boolean(uploadedReceiptUrl && !isUploadingReceipt);
 
   // Auth Modal states
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -647,130 +655,6 @@ export function HomeClient({
 
           </div>
         </div>
-
-        {/* Quick Menu Drawer / Modal (Glassmorphism Hamburger Menu) */}
-        {isMobileNavOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-md transition-opacity animate-in fade-in">
-            {/* Click backdrop to close */}
-            <div className="absolute inset-0" onClick={() => setIsMobileNavOpen(false)} />
-
-            {/* Ultra-Luxury Glassmorphic Drawer Pinned to LEFT edge */}
-            <div className="fixed top-0 bottom-0 left-0 w-full max-w-xs bg-white/80 backdrop-blur-2xl h-full shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35)] border-r border-white/60 p-5 sm:p-6 flex flex-col justify-between animate-in slide-in-from-left duration-300 z-10">
-              <div className="space-y-5">
-                {/* Header with Logo */}
-                <div className="flex items-center justify-between pb-4 border-b border-white/50">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 relative rounded-xl bg-white/90 p-1 shadow-xs border border-white">
-                      <Image src="/br_logo.png" alt="AZ Drug Store" fill className="object-contain" unoptimized />
-                    </div>
-                    <div>
-                      <span className="text-sm font-black text-slate-900 block font-sans">AZ DRUG STORE</span>
-                      <span className="text-[10px] text-slate-500 font-medium">داروخانه آنلاین تخصصی</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setIsMobileNavOpen(false)}
-                    className="w-8 h-8 rounded-full bg-white/70 hover:bg-white text-slate-600 hover:text-slate-950 flex items-center justify-center transition-all cursor-pointer border border-white/80 shadow-xs"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Nav Links */}
-                <div className="space-y-2">
-                  <button
-                    onClick={() => {
-                      setSelectedCategoryId("all");
-                      setIsMobileNavOpen(false);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Store className="w-4 h-4 text-[#00B074] group-hover:scale-110 transition-transform" />
-                      <span>صفحه اصلی</span>
-                    </div>
-                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setIsMobileNavOpen(false);
-                      const el = document.getElementById("categories-section");
-                      el?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <LayoutGrid className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
-                      <span>دسته‌بندی‌های دارویی</span>
-                    </div>
-                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setIsMobileNavOpen(false);
-                      setIsWishlistOpen(true);
-                    }}
-                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Heart className="w-4 h-4 text-rose-500 fill-rose-100 group-hover:scale-110 transition-transform" />
-                      <span>لیست علاقه‌مندی‌ها</span>
-                    </div>
-                    {wishlist.length > 0 ? (
-                      <span className="text-[10px] bg-rose-50 text-rose-600 border border-rose-200 px-2 py-0.5 rounded-full font-bold">
-                        {wishlist.length} مورد
-                      </span>
-                    ) : (
-                      <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setIsMobileNavOpen(false);
-                      setIsCartOpen(true);
-                    }}
-                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <ShoppingCart className="w-4 h-4 text-[#00B074] group-hover:scale-110 transition-transform" />
-                      <span>سبد خرید و تسویه‌حساب</span>
-                    </div>
-                    <span className="text-[10px] bg-emerald-50 text-[#00B074] border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">
-                      {totalItems} کالا
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setIsMobileNavOpen(false);
-                      setIsAuthModalOpen(true);
-                    }}
-                    className="w-full text-right p-3 rounded-2xl bg-white/60 hover:bg-white border border-white/70 text-slate-800 font-bold text-xs flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-x-0.5 transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
-                      <span>{loggedInUser ? `حساب: ${loggedInUser}` : "ورود یا عضویت سریع"}</span>
-                    </div>
-                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Bottom Support info */}
-              <div className="pt-4 border-t border-white/50 space-y-2 text-center bg-white/40 rounded-2xl p-3 border border-white/60">
-                <p className="text-[11px] text-slate-500 font-medium">پشتیبانی و سفارش تلفنی داروخانه</p>
-                <div className="text-sm font-black text-[#00B074] dir-ltr flex items-center justify-center gap-1.5 font-mono">
-                  <PhoneCall className="w-4 h-4" />
-                  <span>۰۲۱-۸۸۹۹۰۰۲۴</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </header>
 
       {/* ================= 2. HERO SECTION (Persian Luxury HD Banner with Fixed Ad Slider) ================= */}
@@ -1364,10 +1248,10 @@ export function HomeClient({
                 <div className={`h-0.5 flex-1 mx-2 ${checkoutStep >= 3 ? "bg-slate-900" : "bg-slate-200"}`} />
                 <button
                   onClick={() => {
-                    if (firstName && lastName && customerPhone && customerAddress) {
+                    if (isStep2Valid) {
                       setCheckoutStep(3);
                     } else {
-                      toast.error("لطفاً ابتدا مشخصات و آدرس را تکمیل کنید.");
+                      toast.error("لطفاً ابتدا تمام فیلدهای ستاره‌دار مشخصات و آدرس را تکمیل کنید.");
                     }
                   }}
                   className={`flex items-center gap-1 cursor-pointer ${checkoutStep >= 3 ? "text-slate-900" : "text-slate-400"
@@ -1536,35 +1420,40 @@ export function HomeClient({
 
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center gap-2">
-                  <button
-                    onClick={() => setCheckoutStep(1)}
-                    className="h-12 px-4 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-                  >
-                    بازگشت
-                  </button>
-                  <Button
-                    variant="primary"
-                    onClick={() => {
-                      if (!firstName.trim() || !lastName.trim()) {
-                        toast.error("لطفاً نام و نام خانوادگی خود را وارد کنید.");
-                        return;
-                      }
-                      if (!customerPhone.trim() || customerPhone.length < 10) {
-                        toast.error("لطفاً شماره تماس همراه معتبر وارد کنید.");
-                        return;
-                      }
-                      if (!customerAddress.trim()) {
-                        toast.error("لطفاً آدرس دقیق تحویل را وارد کنید.");
-                        return;
-                      }
-                      setCheckoutStep(3);
-                    }}
-                    className="flex-1 h-12 rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>ادامه به کارت به کارت</span>
-                    <ArrowLeft className="w-4 h-4" />
-                  </Button>
+                <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
+                  {!isStep2Valid && (
+                    <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 p-2.5 rounded-xl text-center font-medium">
+                      ⚠️ برای فعال شدن دکمه مرحله بعد، نام، نام خانوادگی، شماره همراه (حداقل ۱۰ رقم) و آدرس تحویل را وارد کنید.
+                    </p>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCheckoutStep(1)}
+                      className="h-12 px-4 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                    >
+                      بازگشت
+                    </button>
+                    <Button
+                      variant="primary"
+                      disabled={!isStep2Valid}
+                      onClick={() => {
+                        if (!isStep2Valid) {
+                          toast.error("لطفاً تمامی فیلدهای ستاره‌دار را تکمیل نمایید.");
+                          return;
+                        }
+                        setCheckoutStep(3);
+                      }}
+                      className={`flex-1 h-12 rounded-2xl text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all ${
+                        isStep2Valid
+                          ? "bg-[#00B074] hover:bg-[#009b66] text-white shadow-emerald-500/20 cursor-pointer"
+                          : "bg-slate-200 text-slate-400 cursor-not-allowed opacity-60 shadow-none"
+                      }`}
+                    >
+                      <span>ادامه به کارت به کارت</span>
+                      <ArrowLeft className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
@@ -1582,37 +1471,71 @@ export function HomeClient({
                     </span>
                   </div>
 
-                  {/* 3D Realistic Bank Debit Card (Matching Emerald Theme) */}
-                  <div className="relative rounded-3xl p-6 bg-gradient-to-tr from-emerald-950 via-slate-900 to-slate-950 text-white shadow-xl border border-emerald-500/30 space-y-5 overflow-hidden">
+                  {/* 3D Realistic Bank Debit Card (Ultra-Luxury Medical Edition) */}
+                  <div className="relative rounded-3xl p-6 bg-gradient-to-tr from-emerald-950 via-slate-900 to-teal-950 text-white shadow-2xl border border-emerald-500/40 space-y-5 overflow-hidden">
+                    {/* Subtle medical / pharmacy cross & pills watermark pattern */}
+                    <div className="absolute -right-8 -bottom-8 w-44 h-44 opacity-10 pointer-events-none select-none text-emerald-400">
+                      <svg viewBox="0 0 100 100" fill="currentColor">
+                        <path d="M40 10 H60 V40 H90 V60 H60 V90 H40 V60 H10 V40 H40 Z" />
+                      </svg>
+                    </div>
+                    <div className="absolute -left-6 -top-6 w-32 h-32 opacity-10 pointer-events-none select-none text-emerald-300">
+                      <svg viewBox="0 0 100 100" fill="currentColor">
+                        <circle cx="50" cy="50" r="40" />
+                      </svg>
+                    </div>
+
+                    {/* Card Top Row: Bank name & Contactless EMV Chip */}
                     <div className="flex items-center justify-between relative z-10">
-                      <div className="flex items-center gap-2">
-                        <Building2 className="w-5 h-5 text-emerald-400" />
-                        <span className="text-sm font-extrabold tracking-wide text-emerald-100">
-                          {bankAccount.bankName}
-                        </span>
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+                          <Building2 className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <span className="text-sm font-extrabold tracking-wide text-white block">
+                            {bankAccount.bankName || "بانک تجارت"}
+                          </span>
+                          <span className="text-[10px] text-emerald-300 font-semibold tracking-wider font-mono">
+                            AZ DRUG STORE • ACCOUNT
+                          </span>
+                        </div>
                       </div>
-                      <div className="w-10 h-7 rounded-md bg-gradient-to-r from-amber-300 via-amber-200 to-amber-400 border border-amber-500/60 shadow-xs flex items-center justify-center">
-                        <div className="w-7 h-4 border-t border-b border-amber-600/50" />
+
+                      {/* Realistic EMV Gold Chip + Contactless NFC Wave */}
+                      <div className="flex items-center gap-2">
+                        <div className="w-10 h-7 rounded-md bg-gradient-to-br from-amber-300 via-amber-200 to-amber-500 border border-amber-600/60 shadow-xs flex items-center justify-center relative overflow-hidden">
+                          <div className="w-7 h-4 border-t border-b border-amber-700/60" />
+                          <div className="absolute inset-y-0 w-3 border-l border-r border-amber-700/60" />
+                        </div>
+                        <span className="text-emerald-400 font-mono text-xs opacity-75">)))</span>
                       </div>
                     </div>
 
-                    {/* Card Number */}
-                    <div className="space-y-1 relative z-10">
-                      <div className="text-[10px] text-slate-400">شماره کارت جهت واریز:</div>
-                      <div className="flex items-center justify-between bg-black/40 p-2.5 rounded-xl border border-white/10">
-                        <span className="text-base sm:text-lg font-mono font-bold tracking-widest text-emerald-200">
-                          {bankAccount.cardNumber ? bankAccount.cardNumber.replace(/(\d{4})/g, "$1 ").trim() : "---"}
+                    {/* Card Number - STRICT LTR to prevent number jumbling in RTL */}
+                    <div className="space-y-1.5 relative z-10 pt-1">
+                      <div className="text-[11px] font-medium text-emerald-200/80 flex items-center justify-between">
+                        <span>شماره کارت جهت واریز وجه:</span>
+                        <span className="text-[10px] text-slate-400">بانکداری آنلاین</span>
+                      </div>
+                      <div className="flex items-center justify-between bg-black/50 backdrop-blur-sm p-3 rounded-2xl border border-emerald-500/30">
+                        <span
+                          dir="ltr"
+                          className="text-base sm:text-xl font-mono font-bold tracking-widest text-emerald-300 select-all [unicode-bidi:isolate] inline-block text-left"
+                        >
+                          {bankAccount.cardNumber
+                            ? bankAccount.cardNumber.replace(/\s+/g, "").replace(/(\d{4})/g, "$1 ").trim()
+                            : "---"}
                         </span>
                         <button
                           type="button"
                           onClick={handleCopyCard}
-                          className="px-2.5 py-1 rounded-lg bg-[#00B074]/80 hover:bg-[#00B074] text-white text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+                          className="px-3 py-1.5 rounded-xl bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-md shadow-emerald-500/20"
                           title="کپی شماره کارت"
                         >
                           {copiedCard ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-emerald-300" />
-                              <span className="text-emerald-300">کپی شد</span>
+                              <Check className="w-3.5 h-3.5 text-white" />
+                              <span>کپی شد</span>
                             </>
                           ) : (
                             <>
@@ -1625,23 +1548,34 @@ export function HomeClient({
                     </div>
 
                     {/* Account Holder & Sheba */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs relative z-10 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs relative z-10 pt-1 border-t border-white/10">
                       <div>
-                        <span className="text-[10px] text-slate-400 block">نام صاحب حساب:</span>
-                        <span className="font-bold text-white text-sm">{bankAccount.accountHolder || "---"}</span>
+                        <span className="text-[10px] text-slate-400 block mb-0.5">صاحب حساب:</span>
+                        <span className="font-bold text-white text-sm">
+                          {bankAccount.accountHolder || "علی طالع زاده"}
+                        </span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block">شماره شبا:</span>
-                        <div className="flex items-center gap-1 font-mono text-[11px] text-emerald-200">
-                          <span className="truncate">{bankAccount.iban || "---"}</span>
+                        <span className="text-[10px] text-slate-400 block mb-0.5">شماره شبا (IBAN):</span>
+                        <div className="flex items-center gap-1.5 bg-black/30 px-2 py-1 rounded-lg border border-white/5">
+                          <span
+                            dir="ltr"
+                            className="truncate font-mono text-[11px] text-emerald-200 select-all [unicode-bidi:isolate] text-left"
+                          >
+                            {bankAccount.iban || "---"}
+                          </span>
                           {bankAccount.iban && (
                             <button
                               type="button"
                               onClick={handleCopyIban}
-                              className="text-emerald-400 hover:text-white p-0.5 cursor-pointer"
+                              className="text-emerald-400 hover:text-white p-1 cursor-pointer"
                               title="کپی شماره شبا"
                             >
-                              {copiedIban ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+                              {copiedIban ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-300" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
                             </button>
                           )}
                         </div>
@@ -1701,22 +1635,40 @@ export function HomeClient({
 
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center gap-2">
-                  <button
-                    onClick={() => setCheckoutStep(2)}
-                    className="h-12 px-4 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-                  >
-                    ویرایش مشخصات
-                  </button>
-                  <Button
-                    variant="primary"
-                    disabled={isSubmittingOrder || isUploadingReceipt}
-                    onClick={handleCompleteOrder}
-                    className="flex-1 h-12 rounded-2xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <CheckCircle className="w-4 h-4" />
-                    <span>{isSubmittingOrder ? "در حال ثبت نهایی..." : "تأیید پرداخت و ثبت سفارش"}</span>
-                  </Button>
+                <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
+                  {!uploadedReceiptUrl && (
+                    <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 p-2.5 rounded-xl text-center font-medium">
+                      ⚠️ جهت تکمیل ثبت سفارش، لطفاً تصویر فیش یا اسکرین‌شات واریزی را در کادر بالا بارگذاری نمایید.
+                    </p>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCheckoutStep(2)}
+                      className="h-12 px-4 rounded-2xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                    >
+                      ویرایش مشخصات
+                    </button>
+                    <Button
+                      variant="primary"
+                      disabled={!isStep3Valid || isSubmittingOrder}
+                      onClick={handleCompleteOrder}
+                      className={`flex-1 h-12 rounded-2xl text-xs font-bold shadow-md flex items-center justify-center gap-2 transition-all ${
+                        isStep3Valid && !isSubmittingOrder
+                          ? "bg-[#00B074] hover:bg-[#009b66] text-white shadow-emerald-500/25 cursor-pointer"
+                          : "bg-slate-200 text-slate-400 cursor-not-allowed opacity-60 shadow-none"
+                      }`}
+                    >
+                      <CheckCircle className="w-4 h-4" />
+                      <span>
+                        {isSubmittingOrder
+                          ? "در حال ثبت نهایی..."
+                          : !uploadedReceiptUrl
+                          ? "لطفاً ابتدا عکس فیش را بارگذاری کنید"
+                          : "تأیید پرداخت و ثبت نهایی سفارش"}
+                      </span>
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}
@@ -1995,6 +1947,178 @@ export function HomeClient({
                 {authMode === "login" ? "ورود به حساب کاربری" : "تکمیل ثبت‌نام و ورود"}
               </Button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ================= 5. QUICK MENU DRAWER / HAMBURGER MODAL ================= */}
+      {isMobileNavOpen && (
+        <div className="fixed inset-0 z-[120] animate-in fade-in duration-200">
+          {/* Backdrop overlay: click to close */}
+          <div
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity cursor-pointer"
+            onClick={() => setIsMobileNavOpen(false)}
+          />
+
+          {/* Drawer Panel: pinned strictly to LEFT edge with 100% opaque luxury background */}
+          <div className="fixed top-0 bottom-0 left-0 w-[310px] sm:w-[350px] max-w-[85vw] h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 shadow-[0_25px_70px_rgba(0,0,0,0.5)] p-5 sm:p-6 flex flex-col justify-between z-[121] overflow-y-auto animate-in slide-in-from-left duration-300">
+            <div className="space-y-6">
+              {/* Header with Logo & Close Button */}
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 relative rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 p-1.5 shadow-xs border border-emerald-200 dark:border-emerald-800">
+                    <Image src="/br_logo.png" alt="AZ Drug Store" fill className="object-contain" unoptimized />
+                  </div>
+                  <div>
+                    <span className="text-sm font-black text-slate-900 dark:text-white block font-sans">AZ DRUG STORE</span>
+                    <span className="text-[11px] text-[#00B074] font-bold">داروخانه آنلاین و مکمل‌های سلامت</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Navigation Links */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategoryId("all");
+                    setIsMobileNavOpen(false);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="w-full text-right p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/80 border border-slate-200/80 hover:border-emerald-300 text-slate-800 hover:text-[#00B074] font-bold text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-[#00B074] shadow-xs group-hover:scale-105 transition-transform">
+                      <Store className="w-4 h-4" />
+                    </div>
+                    <span>صفحه اصلی فروشگاه</span>
+                  </div>
+                  <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileNavOpen(false);
+                    const el = document.getElementById("categories-section");
+                    el?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="w-full text-right p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/80 border border-slate-200/80 hover:border-emerald-300 text-slate-800 hover:text-[#00B074] font-bold text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-emerald-600 shadow-xs group-hover:scale-105 transition-transform">
+                      <LayoutGrid className="w-4 h-4" />
+                    </div>
+                    <span>دسته‌بندی‌های دارویی</span>
+                  </div>
+                  <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileNavOpen(false);
+                    setIsWishlistOpen(true);
+                  }}
+                  className="w-full text-right p-3 rounded-2xl bg-slate-50 hover:bg-rose-50/80 border border-slate-200/80 hover:border-rose-300 text-slate-800 hover:text-rose-600 font-bold text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-rose-500 shadow-xs group-hover:scale-105 transition-transform">
+                      <Heart className="w-4 h-4 fill-rose-100" />
+                    </div>
+                    <span>لیست علاقه‌مندی‌ها</span>
+                  </div>
+                  {wishlist.length > 0 ? (
+                    <span className="text-[10px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold">
+                      {wishlist.length} کالا
+                    </span>
+                  ) : (
+                    <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileNavOpen(false);
+                    setIsCartOpen(true);
+                  }}
+                  className="w-full text-right p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/80 border border-slate-200/80 hover:border-emerald-300 text-slate-800 hover:text-[#00B074] font-bold text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-[#00B074] shadow-xs group-hover:scale-105 transition-transform">
+                      <ShoppingCart className="w-4 h-4" />
+                    </div>
+                    <span>سبد خرید و تسویه‌حساب</span>
+                  </div>
+                  <span className="text-[10px] bg-emerald-100 text-[#00B074] px-2.5 py-0.5 rounded-full font-bold">
+                    {totalItems} مورد
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMobileNavOpen(false);
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="w-full text-right p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/80 border border-slate-200/80 hover:border-emerald-300 text-slate-800 hover:text-[#00B074] font-bold text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-slate-700 shadow-xs group-hover:scale-105 transition-transform">
+                      <User className="w-4 h-4" />
+                    </div>
+                    <span>{loggedInUser ? `حساب کاربری: ${loggedInUser}` : "ورود یا ثبت‌نام کاربر"}</span>
+                  </div>
+                  <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
+                </button>
+              </div>
+
+              {/* Quick Categories List */}
+              <div className="pt-2">
+                <span className="text-[11px] font-bold text-slate-400 block mb-2 px-1">دسترسی سریع به گروه‌ها:</span>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {categoryBoxes.slice(0, 6).map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategoryId(cat.id);
+                        setIsMobileNavOpen(false);
+                        const el = document.getElementById("products-catalog-section");
+                        el?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className={`text-right px-2.5 py-2 rounded-xl text-[11px] font-bold truncate transition-colors ${
+                        selectedCategoryId === cat.id
+                          ? "bg-[#00B074] text-white"
+                          : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Support Call Box */}
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2 text-center bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-3.5 mt-4">
+              <p className="text-[11px] text-slate-500 font-medium">مشاوره تخصصی و سفارش تلفنی دارو</p>
+              <a
+                href="tel:02188990024"
+                className="text-sm font-black text-[#00B074] dir-ltr flex items-center justify-center gap-2 font-mono hover:underline"
+              >
+                <PhoneCall className="w-4 h-4" />
+                <span>۰۲۱-۸۸۹۹۰۰۲۴</span>
+              </a>
+            </div>
           </div>
         </div>
       )}

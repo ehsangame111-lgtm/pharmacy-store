@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "npx prisma generate && next build",
-    "build:admin": "npx prisma generate && next build",
+    "build": "node build-runner.js Admin",
+    "build:admin": "node build-runner.js Admin",
     "start": "next start -p 3001",
     "lint": "eslint"
   },

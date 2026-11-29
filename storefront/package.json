@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npx prisma generate && next build",
-    "build:store": "npx prisma generate && next build",
+    "build": "node build-runner.js Storefront",
+    "build:store": "node build-runner.js Storefront",
     "start": "next start",
     "lint": "eslint",
     "db:seed": "tsx prisma/seed.ts"

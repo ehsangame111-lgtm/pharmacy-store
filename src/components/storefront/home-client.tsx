@@ -38,6 +38,7 @@ import {
   ChevronDown,
   Heart,
   Menu,
+  Eye,
   Trash2,
   ChevronLeft,
   ChevronRight,
@@ -662,7 +663,7 @@ export function HomeClient({
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
 
           {/* Main Hero Card Container - pb-0 to let doctor anchor seamlessly to bottom border */}
-          <div className="relative rounded-[32px] sm:rounded-[40px] pt-4 sm:pt-6 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-0 overflow-hidden border border-slate-100 shadow-xl shadow-slate-900/5 min-h-[490px] sm:min-h-[530px] lg:min-h-[560px] flex flex-col justify-end">
+          <div className="relative rounded-[32px] sm:rounded-[40px] pt-4 sm:pt-6 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-0 overflow-hidden border border-slate-100 shadow-xl shadow-slate-900/5 min-h-[500px] sm:min-h-[550px] lg:min-h-[590px] xl:min-h-[620px] flex flex-col justify-end">
 
             {/* Background Image: banner.png from public folder */}
             <div className="absolute inset-0 z-0">
@@ -801,11 +802,11 @@ export function HomeClient({
                 </div>
               </div>
 
-              {/* Left Column (in RTL): Transparent Doctor Visual anchored directly to bottom border */}
+              {/* Left Column (in RTL): Transparent Doctor Visual anchored directly to bottom border - enlarged per user request */}
               <div className="lg:col-span-5 xl:col-span-5 relative flex items-end justify-center self-end h-full">
-                <div className="relative w-full max-w-[380px] sm:max-w-[440px] lg:max-w-[480px] h-[400px] sm:h-[480px] lg:h-[530px] xl:h-[560px] flex items-end justify-center -mb-0.5">
+                <div className="relative w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[560px] xl:max-w-[620px] h-[450px] sm:h-[530px] lg:h-[590px] xl:h-[630px] flex items-end justify-center -mb-0.5 scale-105 sm:scale-110 lg:scale-115 origin-bottom">
                   <Image
-                    src="/hero.png?v=5"
+                    src="/hero.png?v=6"
                     alt="AZ Drug Store Hero Doctor"
                     fill
                     className="object-contain object-bottom drop-shadow-2xl select-none"
@@ -991,27 +992,38 @@ export function HomeClient({
                         </span>
                       </div>
 
-                      {/* Add to Cart Button (Disabled if out of stock) */}
-                      {isAvailable ? (
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          className="w-full rounded-2xl text-xs font-bold bg-[#00B074] hover:bg-[#009b66] text-white h-9 shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 transition-all"
-                          onClick={() => handleAddToCart(product)}
+                      {/* Add to Cart & Product Specifications Actions */}
+                      <div className="flex items-center gap-1.5">
+                        {isAvailable ? (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            className="flex-1 rounded-2xl text-[11px] sm:text-xs font-bold bg-[#00B074] hover:bg-[#009b66] text-white h-9 shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1 transition-all"
+                            onClick={() => handleAddToCart(product)}
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            <span>افزودن</span>
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={true}
+                            className="flex-1 rounded-2xl text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-400 border-slate-200 h-9 cursor-not-allowed flex items-center justify-center gap-1"
+                          >
+                            <span>ناموجود</span>
+                          </Button>
+                        )}
+
+                        <Link
+                          href={`/product/${product.id}`}
+                          title="مشاهده مشخصات کامل دارو"
+                          className="h-9 px-2.5 sm:px-3 rounded-2xl border border-slate-200 hover:border-[#00B074] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-[#00B074] flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold transition-all active:scale-95 shadow-xs flex-shrink-0 cursor-pointer group"
                         >
-                          <ShoppingCart className="w-3.5 h-3.5" />
-                          <span>افزودن</span>
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={true}
-                          className="w-full rounded-2xl text-xs font-bold bg-slate-100 text-slate-400 border-slate-200 h-9 cursor-not-allowed flex items-center justify-center gap-1.5"
-                        >
-                          <span>ناموجود</span>
-                        </Button>
-                      )}
+                          <Eye className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#00B074] transition-colors" />
+                          <span className="text-[11px] font-bold">مشخصات</span>
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 );

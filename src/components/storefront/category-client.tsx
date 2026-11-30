@@ -25,7 +25,8 @@ import {
   Check,
   Trash2,
   PhoneCall,
-  MapPin
+  MapPin,
+  Eye
 } from "lucide-react";
 import { FormattedProduct } from "@/services/product-service";
 import { useCartStore } from "@/stores/cart-store";
@@ -468,27 +469,38 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
                       </span>
                     </div>
 
-                    {/* Button Disabled if out of stock */}
-                    {isAvailable ? (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="w-full rounded-2xl text-xs font-bold bg-[#00B074] hover:bg-[#009b66] text-white h-9 shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 transition-all"
-                        onClick={() => handleAddToCart(product)}
+                    {/* Add to Cart & Product Specifications Actions */}
+                    <div className="flex items-center gap-1.5">
+                      {isAvailable ? (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="flex-1 rounded-2xl text-[11px] sm:text-xs font-bold bg-[#00B074] hover:bg-[#009b66] text-white h-9 shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1 transition-all"
+                          onClick={() => handleAddToCart(product)}
+                        >
+                          <ShoppingCart className="w-3.5 h-3.5" />
+                          <span>افزودن</span>
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={true}
+                          className="flex-1 rounded-2xl text-[11px] sm:text-xs font-bold bg-slate-100 text-slate-400 border-slate-200 h-9 cursor-not-allowed flex items-center justify-center gap-1"
+                        >
+                          <span>ناموجود</span>
+                        </Button>
+                      )}
+
+                      <Link
+                        href={`/product/${product.id}`}
+                        title="مشاهده مشخصات کامل دارو"
+                        className="h-9 px-2.5 sm:px-3 rounded-2xl border border-slate-200 hover:border-[#00B074] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-[#00B074] flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold transition-all active:scale-95 shadow-xs flex-shrink-0 cursor-pointer group"
                       >
-                        <ShoppingCart className="w-3.5 h-3.5" />
-                        <span>افزودن</span>
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={true}
-                        className="w-full rounded-2xl text-xs font-bold bg-slate-100 text-slate-400 border-slate-200 h-9 cursor-not-allowed flex items-center justify-center gap-1.5"
-                      >
-                        <span>ناموجود</span>
-                      </Button>
-                    )}
+                        <Eye className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#00B074] transition-colors" />
+                        <span className="text-[11px] font-bold">مشخصات</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );

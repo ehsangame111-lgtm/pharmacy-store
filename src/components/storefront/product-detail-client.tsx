@@ -34,6 +34,7 @@ import {
   MapPin,
   Pill,
   Menu,
+  Eye,
 } from "lucide-react";
 import { FormattedProduct, CategoryItem, BankAccountInfo } from "@/services/product-service";
 import { useCartStore } from "@/stores/cart-store";
@@ -854,36 +855,48 @@ export function ProductDetailClient({
                         </div>
                       </div>
 
-                      {rel.inStock ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            cartStore.addItem({
-                              id: rel.id,
-                              productId: rel.id,
-                              name: rel.name,
-                              slug: rel.slug,
-                              price: rel.price,
-                              discountPrice: rel.discountPrice,
-                              imageUrl: rel.imageUrl,
-                              requiresPrescription: rel.requiresPrescription,
-                            });
-                            toast.success(`${rel.name} به سبد خرید افزوده شد`);
-                          }}
-                          className="w-full h-9 rounded-xl bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+                      {/* Action buttons */}
+                      <div className="flex items-center gap-1.5">
+                        {rel.inStock ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              cartStore.addItem({
+                                id: rel.id,
+                                productId: rel.id,
+                                name: rel.name,
+                                slug: rel.slug,
+                                price: rel.price,
+                                discountPrice: rel.discountPrice,
+                                imageUrl: rel.imageUrl,
+                                requiresPrescription: rel.requiresPrescription,
+                              });
+                              toast.success(`${rel.name} به سبد خرید افزوده شد`);
+                            }}
+                            className="flex-1 h-9 rounded-xl bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            <span>افزودن</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="flex-1 h-9 rounded-xl bg-slate-100 text-slate-400 text-[11px] sm:text-xs font-bold cursor-not-allowed flex items-center justify-center"
+                          >
+                            ناموجود
+                          </button>
+                        )}
+
+                        <Link
+                          href={`/product/${rel.id}`}
+                          title="مشاهده مشخصات کامل دارو"
+                          className="h-9 px-2.5 rounded-xl border border-slate-200 hover:border-[#00B074] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-[#00B074] flex items-center justify-center gap-1 text-[11px] font-bold transition-all active:scale-95 shadow-xs flex-shrink-0 cursor-pointer group"
                         >
-                          <ShoppingCart className="w-3.5 h-3.5" />
-                          <span>افزودن</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled
-                          className="w-full h-9 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed flex items-center justify-center"
-                        >
-                          ناموجود
-                        </button>
-                      )}
+                          <Eye className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#00B074] transition-colors" />
+                          <span className="text-[11px] font-bold">مشخصات</span>
+                        </Link>
+                      </div>
                     </div>
 
                   </div>

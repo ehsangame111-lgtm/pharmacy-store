@@ -172,7 +172,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
   const CategoryIcon = currentCategory.icon;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col antialiased selection:bg-[#0B5CFF] selection:text-white" dir="rtl">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans flex flex-col antialiased selection:bg-[#00B074] selection:text-white" dir="rtl">
       
       {/* 1. HEADER */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs transition-all">
@@ -184,7 +184,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
               <div className="relative w-10 h-10 shrink-0 group-hover:scale-105 transition-transform">
                 <Image src="/br_logo.png" alt="AZ Drug Store" fill className="object-contain" priority unoptimized />
               </div>
-              <span className="text-xl sm:text-2xl font-black text-[#0B5CFF] tracking-tight font-sans">
+              <span className="text-xl sm:text-2xl font-black text-[#00B074] tracking-tight font-sans">
                 AZ DRUG STORE
               </span>
             </Link>
@@ -196,7 +196,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
                 onClick={() => setIsLocationOpen(!isLocationOpen)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-2xl hover:bg-slate-50 border border-slate-200/80 text-right cursor-pointer"
               >
-                <MapPin className="w-4 h-4 text-[#0B5CFF]" />
+                <MapPin className="w-4 h-4 text-[#00B074]" />
                 <div className="flex flex-col">
                   <span className="text-[10px] text-slate-400 font-bold">موقعیت تحویل</span>
                   <span className="text-xs font-bold text-slate-800">{selectedCity}</span>
@@ -217,7 +217,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
                       className="w-full text-right p-2.5 rounded-xl text-xs font-bold hover:bg-slate-50 flex items-center justify-between"
                     >
                       <span>{c.name} ({c.estimatedHours})</span>
-                      {selectedCity === c.name && <Check className="w-3.5 h-3.5 text-[#0B5CFF]" />}
+                      {selectedCity === c.name && <Check className="w-3.5 h-3.5 text-[#00B074]" />}
                     </button>
                   ))}
                 </div>
@@ -290,17 +290,17 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
           
           {/* Breadcrumbs */}
           <nav className="flex items-center gap-2 text-xs text-slate-400 font-bold">
-            <Link href="/" className="hover:text-[#0B5CFF] transition-colors">صفحه اصلی</Link>
+            <Link href="/" className="hover:text-[#00B074] transition-colors">صفحه اصلی</Link>
             <span>/</span>
             <span className="text-slate-600">دسته‌بندی‌های کالا</span>
             <span>/</span>
-            <span className="text-[#0B5CFF]">{currentCategory.name}</span>
+            <span className="text-[#00B074]">{currentCategory.name}</span>
           </nav>
 
           {/* Banner Card */}
           <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/80 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-[#0B5CFF]/10 text-[#0B5CFF] flex items-center justify-center shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-[#00B074]/10 text-[#00B074] flex items-center justify-center shrink-0">
                 <CategoryIcon className="w-8 h-8" />
               </div>
               <div>
@@ -316,7 +316,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
             <div className="flex items-center gap-3 shrink-0">
               <div className="px-4 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-center">
                 <span className="text-[10px] text-slate-400 block font-medium">موجودی کاتالوگ</span>
-                <span className="text-base font-black text-[#0B5CFF] font-mono">
+                <span className="text-base font-black text-[#00B074] font-mono">
                   {filteredProducts.length} محصول
                 </span>
               </div>
@@ -363,7 +363,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
             <select
               value={sortBy}
               onChange={(e: any) => setSortBy(e.target.value)}
-              className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:outline-none focus:border-[#0B5CFF] cursor-pointer"
+              className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:outline-none focus:border-[#00B074] cursor-pointer"
             >
               <option value="newest">جدیدترین محصولات</option>
               <option value="price-asc">ارزان‌ترین قیمت</option>
@@ -384,7 +384,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
                 setSelectedCat("all");
                 setSearchQuery("");
               }}
-              className="text-xs font-bold text-[#0B5CFF] hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#00B074] hover:underline cursor-pointer"
             >
               مشاهده تمام داروها
             </button>
@@ -469,7 +469,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
                       <Button
                         variant="primary"
                         size="sm"
-                        className="w-full rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white h-9 shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                        className="w-full rounded-2xl text-xs font-bold bg-[#00B074] hover:bg-[#009b66] text-white h-9 shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 transition-all"
                         onClick={() => handleAddToCart(product)}
                       >
                         <ShoppingCart className="w-3.5 h-3.5" />
@@ -565,7 +565,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <div className="flex justify-between text-sm font-bold">
                   <span>مجموع قابل پرداخت:</span>
-                  <span className="font-mono text-base text-[#0B5CFF]">{formatToman(cartStore.getTotalPriceToman())}</span>
+                  <span className="font-mono text-base text-[#00B074]">{formatToman(cartStore.getTotalPriceToman())}</span>
                 </div>
                 <Link
                   href="/"

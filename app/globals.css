@@ -96,37 +96,37 @@ body {
 }
 
 .btn-3d-primary {
-  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  background: linear-gradient(135deg, #00B074 0%, #059669 100%);
   color: white;
-  box-shadow: 0 4px 14px 0 rgba(14, 165, 233, 0.39), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px 0 rgba(0, 176, 116, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.2);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-3d-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px 0 rgba(14, 165, 233, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  box-shadow: 0 8px 20px 0 rgba(0, 176, 116, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, #00c280 0%, #047857 100%);
 }
 
 .btn-3d-primary:active {
   transform: translateY(1px);
-  box-shadow: 0 2px 8px 0 rgba(14, 165, 233, 0.3);
+  box-shadow: 0 2px 8px 0 rgba(0, 176, 116, 0.3);
 }
 
 .btn-3d-secondary {
-  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
-  color: #0369a1;
-  border: 1px solid rgba(186, 230, 253, 0.8);
-  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+  color: #047857;
+  border: 1px solid rgba(167, 243, 208, 0.8);
+  box-shadow: 0 4px 10px rgba(0, 176, 116, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
   transition: all 0.2s ease;
 }
 
 .btn-3d-secondary:hover {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.18);
-  border-color: #38bdf8;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  box-shadow: 0 6px 16px rgba(0, 176, 116, 0.18);
+  border-color: #00B074;
 }
 
 .glass-nav {

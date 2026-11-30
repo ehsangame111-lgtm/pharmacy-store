@@ -992,7 +992,7 @@ export function HomeClient({
                         <Button
                           variant="primary"
                           size="sm"
-                          className="w-full rounded-2xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white h-9 shadow-xs cursor-pointer flex items-center justify-center gap-1.5 transition-all"
+                          className="w-full rounded-2xl text-xs font-bold bg-[#00B074] hover:bg-[#009b66] text-white h-9 shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 transition-all"
                           onClick={() => handleAddToCart(product)}
                         >
                           <ShoppingCart className="w-3.5 h-3.5" />

@@ -49,6 +49,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useCartStore } from "@/stores/cart-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { FormattedProduct, FormattedBanner, BankAccountInfo } from "@/services/product-service";
 import { formatToman } from "@/lib/utils";
 import { toast } from "sonner";
@@ -206,17 +207,24 @@ export function HomeClient({
   const [uploadedReceiptUrl, setUploadedReceiptUrl] = useState<string | null>(null);
   const isStep3Valid = Boolean(uploadedReceiptUrl && !isUploadingReceipt);
 
-  // Auth Modal states
+  // Auth Store integration
+  const { user, login: authLogin, register: authRegister, logout: authLogout, checkAuth } = useAuthStore();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [authPhone, setAuthPhone] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [authName, setAuthName] = useState("");
-  const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
+  const [authEmail, setAuthEmail] = useState("");
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
+  const loggedInUser = user ? `${user.firstName} ${user.lastName}` : null;
 
   const cartStore = useCartStore();
   const totalItems = cartStore.getTotalItems();
   const totalToman = cartStore.getTotalPriceToman();
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
   // Fetch live bank account from database
   useEffect(() => {
@@ -634,14 +642,28 @@ export function HomeClient({
               </button>
 
               {/* 3. User Profile */}
-              <button
-                type="button"
-                onClick={() => setIsAuthModalOpen(true)}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-[#00B074] transition-colors cursor-pointer"
-                title={loggedInUser ? `کاربر: ${loggedInUser}` : "ورود به حساب کاربری"}
-              >
-                <User className="w-5 h-5" />
-              </button>
+              {user ? (
+                <Link
+                  href="/profile"
+                  className="h-9 sm:h-10 px-2 sm:px-3 rounded-full bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/60 flex items-center gap-1.5 text-slate-800 hover:text-[#00B074] transition-all cursor-pointer group shadow-2xs"
+                  title={`پروفایل ${user.firstName} ${user.lastName}`}
+                >
+                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#00B074] text-white flex items-center justify-center text-xs font-bold">
+                    {user.firstName?.charAt(0) || "U"}
+                  </div>
+                  <span className="hidden md:inline text-xs font-bold group-hover:text-[#00B074]">
+                    {user.firstName}
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-[#00B074] transition-colors cursor-pointer"
+                  title="ورود یا ثبت‌نام در داروخانه"
+                >
+                  <User className="w-5 h-5" />
+                </Link>
+              )}
 
               {/* 4. Menu Hamburger Button (Emerald circle matching Hero) */}
               <button
@@ -1893,20 +1915,46 @@ export function HomeClient({
             </div>
 
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                if (!authPhone) {
-                  toast.error("لطفاً شماره موبایل خود را وارد نمایید.");
+                if (!authPhone || !authPassword) {
+                  toast.error("لطفاً شماره تماس / ایمیل و رمز عبور را وارد نمایید.");
                   return;
                 }
-                const displayName = authName || "کاربر گرامی";
-                setLoggedInUser(displayName);
-                setIsAuthModalOpen(false);
-                toast.success(
-                  authMode === "login"
-                    ? `خوش آمدید، ${displayName}!`
-                    : `ثبت‌نام شما با موفقیت انجام شد!`
-                );
+
+                setIsAuthSubmitting(true);
+                if (authMode === "login") {
+                  const res = await authLogin(authPhone, authPassword);
+                  setIsAuthSubmitting(false);
+                  if (res.success) {
+                    setIsAuthModalOpen(false);
+                    toast.success("ورود با موفقیت انجام شد!");
+                  } else {
+                    toast.error(res.error || "اطلاعات ورود نادرست است.");
+                  }
+                } else {
+                  const parts = (authName || "کاربر جدید").trim().split(" ");
+                  const fName = parts[0] || "کاربر";
+                  const lName = parts.slice(1).join(" ") || "جدید";
+                  const cleanEmail = authEmail && authEmail.includes("@")
+                    ? authEmail.trim()
+                    : `${authPhone.replace(/[^0-9]/g, "") || Date.now()}@azdrugstore.ir`;
+
+                  const res = await authRegister({
+                    firstName: fName,
+                    lastName: lName,
+                    email: cleanEmail,
+                    phone: authPhone,
+                    password: authPassword,
+                  });
+                  setIsAuthSubmitting(false);
+                  if (res.success) {
+                    setIsAuthModalOpen(false);
+                    toast.success("ثبت‌نام شما با موفقیت در سیستم انجام شد!");
+                  } else {
+                    toast.error(res.error || "خطا در ثبت‌نام کاربر.");
+                  }
+                }
               }}
               className="space-y-4"
             >
@@ -1958,12 +2006,27 @@ export function HomeClient({
 
               <Button
                 type="submit"
+                disabled={isAuthSubmitting}
                 variant="primary"
                 size="lg"
-                className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs h-11 shadow-sm cursor-pointer"
+                className="w-full rounded-xl bg-[#00B074] hover:bg-[#009b66] text-white font-bold text-xs h-11 shadow-sm cursor-pointer disabled:opacity-50"
               >
-                {authMode === "login" ? "ورود به حساب کاربری" : "تکمیل ثبت‌نام و ورود"}
+                {isAuthSubmitting
+                  ? "در حال پردازش..."
+                  : authMode === "login"
+                  ? "ورود به حساب کاربری"
+                  : "تکمیل ثبت‌نام و ورود"}
               </Button>
+
+              <div className="text-center pt-2">
+                <Link
+                  href="/login"
+                  onClick={() => setIsAuthModalOpen(false)}
+                  className="text-[11px] font-bold text-slate-500 hover:text-[#00B074] transition-colors"
+                >
+                  انتقال به صفحه اختصاصی ورود و عضویت &larr;
+                </Link>
+              </div>
             </form>
           </div>
         </div>
@@ -2081,22 +2144,19 @@ export function HomeClient({
                   </span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileNavOpen(false);
-                    setIsAuthModalOpen(true);
-                  }}
+                <Link
+                  href={user ? "/profile" : "/login"}
+                  onClick={() => setIsMobileNavOpen(false)}
                   className="w-full text-right p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50/80 border border-slate-200/80 hover:border-emerald-300 text-slate-800 hover:text-[#00B074] font-bold text-xs flex items-center justify-between shadow-xs transition-all cursor-pointer group"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-slate-700 shadow-xs group-hover:scale-105 transition-transform">
-                      <User className="w-4 h-4" />
+                      <User className="w-4 h-4 text-[#00B074]" />
                     </div>
-                    <span>{loggedInUser ? `حساب کاربری: ${loggedInUser}` : "ورود یا ثبت‌نام کاربر"}</span>
+                    <span>{user ? `پروفایل: ${user.firstName} ${user.lastName}` : "ورود یا عضویت در داروخانه"}</span>
                   </div>
                   <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:-translate-x-1 transition-transform" />
-                </button>
+                </Link>
               </div>
 
               {/* Quick Categories List */}

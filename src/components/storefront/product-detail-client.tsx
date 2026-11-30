@@ -35,6 +35,7 @@ import {
   Pill,
   Menu,
   Eye,
+  User,
 } from "lucide-react";
 import { FormattedProduct, CategoryItem, BankAccountInfo } from "@/services/product-service";
 import { useCartStore } from "@/stores/cart-store";
@@ -325,6 +326,15 @@ export function ProductDetailClient({
             >
               <Heart className={`w-5 h-5 ${isWishlisted ? "fill-rose-500" : ""}`} />
             </button>
+
+            {/* User Profile Link */}
+            <Link
+              href="/profile"
+              className="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-[#00B074] flex items-center justify-center transition-all cursor-pointer"
+              title="پروفایل کاربری و سفارش‌ها"
+            >
+              <User className="w-5 h-5" />
+            </Link>
 
             {/* Share Button */}
             <button

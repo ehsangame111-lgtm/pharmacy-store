@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { notifyNewOrder } from "@/lib/telegram";
+import { getSessionUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -33,9 +34,10 @@ export async function POST(request: NextRequest) {
     const orderNumber = `AZ-${Date.now().toString().slice(-6)}`;
     const nowIso = new Date().toISOString();
 
-    // 1. Get or create user
-    let userId = "10993e67-3fca-4033-a430-7c3d3aa4d8e4"; // Seeded customer ID
-    if (phone) {
+    // 1. Get user (from active session or phone or guest)
+    const sessionUser = await getSessionUser();
+    let userId = sessionUser ? sessionUser.id : "10993e67-3fca-4033-a430-7c3d3aa4d8e4"; // Seeded customer fallback
+    if (!sessionUser && phone) {
       const { data: existingUser } = await supabaseAdmin
         .from("User")
         .select("id")

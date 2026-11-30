@@ -273,6 +273,15 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
               )}
             </button>
 
+            {/* User Profile */}
+            <Link
+              href="/profile"
+              className="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 hover:text-[#00B074] transition-colors cursor-pointer"
+              title="پروفایل کاربری و سفارش‌ها"
+            >
+              <User className="w-5 h-5" />
+            </Link>
+
             {/* Home Back */}
             <Link
               href="/"

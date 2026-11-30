@@ -180,6 +180,26 @@ export function HomeClient({
   const [customerEmail, setCustomerEmail] = useState("");
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [completedOrderNumber, setCompletedOrderNumber] = useState<string | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetch("/api/user/addresses")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && Array.isArray(d.addresses)) {
+          setSavedAddresses(d.addresses);
+          const def = d.addresses.find((a: any) => a.isDefault) || d.addresses[0];
+          if (def) {
+            const parts = (def.fullName || "").split(" ");
+            setFirstName(parts[0] || "");
+            setLastName(parts.slice(1).join(" ") || "");
+            setCustomerPhone(def.phone || "");
+            setCustomerAddress(def.address || "");
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const isStep2Valid = Boolean(
     firstName.trim().length > 0 &&
@@ -1381,10 +1401,47 @@ export function HomeClient({
               <div className="flex-1 flex flex-col justify-between py-4 space-y-4">
                 <div className="space-y-4 overflow-y-auto flex-1 pr-1">
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>مشخصات تحویل‌گیرنده را جهت ارسال دقیق بسته وارد نمایید.</span>
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>مشخصات تحویل‌گیرنده را جهت ارسال دقیق بسته وارد نمایید.</span>
+                    </div>
+                    <Link href="/profile" target="_blank" className="text-[#00B074] hover:underline text-[11px] font-bold">
+                      مدیریت آدرس‌ها &larr;
+                    </Link>
                   </div>
+
+                  {/* Saved Addresses Selector */}
+                  {savedAddresses.length > 0 && (
+                    <div className="space-y-1.5 p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+                      <span className="text-[11px] font-bold text-slate-700 block">
+                        انتخاب از آدرس‌های ذخیره‌شده شما در تهران:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {savedAddresses.map((addr) => (
+                          <button
+                            key={addr.id}
+                            type="button"
+                            onClick={() => {
+                              const parts = (addr.fullName || "").split(" ");
+                              setFirstName(parts[0] || "");
+                              setLastName(parts.slice(1).join(" ") || "");
+                              setCustomerPhone(addr.phone || "");
+                              setCustomerAddress(addr.address || "");
+                              toast.success("آدرس انتخاب گردید.");
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-slate-200 hover:border-[#00B074] text-slate-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                          >
+                            <MapPin className="w-3 h-3 text-[#00B074]" />
+                            <span className="truncate max-w-[200px]">{addr.address}</span>
+                            {addr.isDefault && (
+                              <span className="text-[9px] bg-emerald-100 text-[#00B074] px-1 rounded">پیش‌فرض</span>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>

@@ -82,9 +82,28 @@ export function ProductDetailClient({
 
   // Wishlist state
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
 
   useEffect(() => {
     setMounted(true);
+    // Fetch saved user addresses from profile
+    fetch("/api/user/addresses")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && Array.isArray(d.addresses)) {
+          setSavedAddresses(d.addresses);
+          const def = d.addresses.find((a: any) => a.isDefault) || d.addresses[0];
+          if (def) {
+            const parts = (def.fullName || "").split(" ");
+            setCustomerFirstName(parts[0] || "");
+            setCustomerLastName(parts.slice(1).join(" ") || "");
+            setCustomerPhone(def.phone || "");
+            setDeliveryAddress(def.address || "");
+          }
+        }
+      })
+      .catch(() => {});
+
     // Check if item is in wishlist
     try {
       const saved = localStorage.getItem("az_pharmacy_wishlist");
@@ -1020,9 +1039,44 @@ export function ProductDetailClient({
                 {/* Step 2: Shipping & Delivery Info */}
                 {checkoutStep === 2 && (
                   <div className="space-y-4">
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-900 font-bold">
-                      مشخصات تحویل‌گیرنده را جهت ارسال دقیق بسته وارد نمایید.
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-900 font-bold flex items-center justify-between">
+                      <span>مشخصات تحویل‌گیرنده را جهت ارسال دقیق بسته وارد نمایید.</span>
+                      <Link href="/profile" target="_blank" className="text-[#00B074] hover:underline text-[11px]">
+                        مدیریت آدرس‌ها &larr;
+                      </Link>
                     </div>
+
+                    {/* Saved Addresses Quick Selection */}
+                    {savedAddresses.length > 0 && (
+                      <div className="space-y-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <span className="text-[11px] font-bold text-slate-600 block">
+                          انتخاب از آدرس‌های ذخیره‌شده شما در تهران:
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {savedAddresses.map((addr) => (
+                            <button
+                              key={addr.id}
+                              type="button"
+                              onClick={() => {
+                                const parts = (addr.fullName || "").split(" ");
+                                setCustomerFirstName(parts[0] || "");
+                                setCustomerLastName(parts.slice(1).join(" ") || "");
+                                setCustomerPhone(addr.phone || "");
+                                setDeliveryAddress(addr.address || "");
+                                toast.success("آدرس ذخیره‌شده انتخاب گردید.");
+                              }}
+                              className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-[#00B074] text-slate-800 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                            >
+                              <MapPin className="w-3 h-3 text-[#00B074]" />
+                              <span className="truncate max-w-[200px]">{addr.address}</span>
+                              {addr.isDefault && (
+                                <span className="text-[9px] bg-emerald-100 text-[#00B074] px-1 rounded">پیش‌فرض</span>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>

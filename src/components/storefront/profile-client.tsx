@@ -31,9 +31,16 @@ import {
   Mail,
   Home,
   RefreshCw,
+  Plus,
+  Trash2,
+  Building,
+  Navigation,
+  X,
+  Compass,
 } from "lucide-react";
 import { useAuthStore, AuthUser } from "@/stores/auth-store";
 import { formatToman } from "@/lib/utils";
+import { TEHRAN_DISTRICTS, TehranDistrict } from "@/data/tehran-districts";
 import { toast } from "sonner";
 
 interface OrderItem {
@@ -68,15 +75,48 @@ interface OrderRecord {
   items?: OrderItem[];
 }
 
+export interface AddressRecord {
+  id: string;
+  userId: string;
+  fullName: string;
+  phone: string;
+  country: string;
+  city: string;
+  address: string;
+  postalCode?: string | null;
+  isDefault: boolean;
+  createdAt: string;
+}
+
 export function ProfileClient() {
   const router = useRouter();
-  const { user, checkAuth, logout, updateProfile, isLoading } = useAuthStore();
+  const { user, checkAuth, logout, updateProfile } = useAuthStore();
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState<"orders" | "profile" | "security">("orders");
+  const [activeTab, setActiveTab] = useState<"orders" | "addresses" | "profile" | "security">("orders");
 
   // Orders State
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+
+  // Addresses State
+  const [addresses, setAddresses] = useState<AddressRecord[]>([]);
+  const [isLoadingAddresses, setIsLoadingAddresses] = useState(true);
+  const [isAddAddressOpen, setIsAddAddressOpen] = useState(false);
+
+  // Address Form Fields (Specialized for Tehran)
+  const [addrFullName, setAddrFullName] = useState("");
+  const [addrPhone, setAddrPhone] = useState("");
+  const [selectedDistrictId, setSelectedDistrictId] = useState<number>(2); // Default to منطقه ۲
+  const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>("سعادت‌آباد");
+  const [customNeighborhood, setCustomNeighborhood] = useState<string>("");
+  const [addrStreet, setAddrStreet] = useState("");
+  const [addrAlley, setAddrAlley] = useState("");
+  const [addrPlaque, setAddrPlaque] = useState("");
+  const [addrFloor, setAddrFloor] = useState("");
+  const [addrUnit, setAddrUnit] = useState("");
+  const [addrPostalCode, setAddrPostalCode] = useState("");
+  const [addrIsDefault, setAddrIsDefault] = useState(true);
+  const [isSubmittingAddress, setIsSubmittingAddress] = useState(false);
 
   // Edit Profile Form
   const [editFirstName, setEditFirstName] = useState("");
@@ -92,9 +132,6 @@ export function ProfileClient() {
   const [showNewPass, setShowNewPass] = useState(false);
   const [isChangingPass, setIsChangingPass] = useState(false);
 
-  // Selected Order for detail modal
-  const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
-
   useEffect(() => {
     setMounted(true);
     checkAuth().then((currentUser) => {
@@ -104,7 +141,13 @@ export function ProfileClient() {
         setEditFirstName(currentUser.firstName || "");
         setEditLastName(currentUser.lastName || "");
         setEditPhone(currentUser.phone || "");
+
+        // Set default receiver name & phone in address form
+        setAddrFullName(`${currentUser.firstName || ""} ${currentUser.lastName || ""}`.trim());
+        setAddrPhone(currentUser.phone || "");
+
         fetchOrders();
+        fetchAddresses();
       }
     });
   }, [checkAuth, router]);
@@ -124,6 +167,137 @@ export function ProfileClient() {
       console.error("Error fetching orders:", err);
     } finally {
       setIsLoadingOrders(false);
+    }
+  };
+
+  const fetchAddresses = async () => {
+    setIsLoadingAddresses(true);
+    try {
+      const res = await fetch("/api/user/addresses", {
+        method: "GET",
+        headers: { "Cache-Control": "no-cache" },
+      });
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.addresses)) {
+        setAddresses(data.addresses);
+      }
+    } catch (err) {
+      console.error("Error fetching addresses:", err);
+    } finally {
+      setIsLoadingAddresses(false);
+    }
+  };
+
+  const currentDistrict = TEHRAN_DISTRICTS.find((d) => d.id === selectedDistrictId);
+  const activeNeighborhood = customNeighborhood.trim() || selectedNeighborhood;
+
+  // Realtime address preview
+  const previewAddressString = [
+    "تهران",
+    currentDistrict?.name,
+    activeNeighborhood ? `محله ${activeNeighborhood}` : null,
+    addrStreet ? addrStreet : null,
+    addrAlley ? addrAlley : null,
+    addrPlaque ? `پلاک ${addrPlaque}` : null,
+    addrFloor ? `طبقه ${addrFloor}` : null,
+    addrUnit ? `واحد ${addrUnit}` : null,
+  ]
+    .filter(Boolean)
+    .join("، ");
+
+  const handleAddAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!addrFullName.trim() || !addrPhone.trim() || !addrStreet.trim() || !addrPlaque.trim()) {
+      toast.error("لطفاً نام تحویل‌گیرنده، شماره تماس، خیابان اصلی و پلاک را وارد فرمایید.");
+      return;
+    }
+
+    if (addrPostalCode.trim() && addrPostalCode.trim().length !== 10) {
+      toast.error("کد پستی تهران باید دقیقاً ۱۰ رقمی باشد.");
+      return;
+    }
+
+    setIsSubmittingAddress(true);
+
+    try {
+      const res = await fetch("/api/user/addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: addrFullName.trim(),
+          phone: addrPhone.trim(),
+          district: currentDistrict?.name || "تهران",
+          neighborhood: activeNeighborhood,
+          street: addrStreet.trim(),
+          alley: addrAlley.trim() || null,
+          plaque: addrPlaque.trim(),
+          floor: addrFloor.trim() || null,
+          unit: addrUnit.trim() || null,
+          postalCode: addrPostalCode.trim() || null,
+          isDefault: addrIsDefault,
+          formattedAddress: previewAddressString,
+        }),
+      });
+
+      const data = await res.json();
+      setIsSubmittingAddress(false);
+
+      if (data?.success) {
+        toast.success("آدرس تحویل تهران با موفقیت ثبت شد.");
+        setIsAddAddressOpen(false);
+        // Reset specific address inputs
+        setAddrStreet("");
+        setAddrAlley("");
+        setAddrPlaque("");
+        setAddrFloor("");
+        setAddrUnit("");
+        setAddrPostalCode("");
+        fetchAddresses();
+      } else {
+        toast.error(data?.error || "خطا در ثبت آدرس.");
+      }
+    } catch (err: any) {
+      setIsSubmittingAddress(false);
+      toast.error(err.message || "خطا در ارتباط با سرور.");
+    }
+  };
+
+  const handleSetDefaultAddress = async (addressId: string) => {
+    try {
+      const res = await fetch("/api/user/addresses", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: addressId, isDefault: true }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        toast.success("آدرس به عنوان پیش‌فرض تنظیم شد.");
+        fetchAddresses();
+      } else {
+        toast.error(data?.error || "خطا در تنظیم آدرس پیش‌فرض.");
+      }
+    } catch (err) {
+      toast.error("خطا در برقراری ارتباط.");
+    }
+  };
+
+  const handleDeleteAddress = async (addressId: string) => {
+    if (!window.confirm("آیا از حذف این آدرس اطمینان دارید؟")) return;
+
+    try {
+      const res = await fetch(`/api/user/addresses?id=${addressId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (data?.success) {
+        toast.info("آدرس با موفقیت حذف شد.");
+        fetchAddresses();
+      } else {
+        toast.error(data?.error || "خطا در حذف آدرس.");
+      }
+    } catch (err) {
+      toast.error("خطا در برقراری ارتباط.");
     }
   };
 
@@ -245,7 +419,7 @@ export function ProfileClient() {
               <span>خانه</span>
             </Link>
             <span>/</span>
-            <span className="text-slate-800">پروفایل کاربری و سفارش‌ها</span>
+            <span className="text-slate-800">پروفایل کاربری و آدرس‌ها</span>
           </nav>
 
           <Link
@@ -333,12 +507,12 @@ export function ProfileClient() {
 
           <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/80 shadow-md shadow-slate-900/2 flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center flex-shrink-0">
-              <ShoppingBag className="w-6 h-6" />
+              <MapPin className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-slate-400">مجموع خریدها</p>
-              <p className="text-xs sm:text-sm font-black text-slate-900 font-mono mt-1">
-                {formatToman(orders.reduce((acc, o) => acc + Number(o.total || 0), 0))}
+              <p className="text-[11px] font-bold text-slate-400">آدرس‌های ثبت‌شده تهران</p>
+              <p className="text-lg sm:text-xl font-black text-slate-900 font-mono mt-0.5">
+                {addresses.length}
               </p>
             </div>
           </div>
@@ -357,12 +531,12 @@ export function ProfileClient() {
 
           <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/80 shadow-md shadow-slate-900/2 flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-              <ShieldCheck className="w-6 h-6" />
+              <Truck className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-slate-400">وضعیت اصالت و سلامت</p>
+              <p className="text-[11px] font-bold text-slate-400">تحویل اکسپرس تهران</p>
               <p className="text-xs font-black text-emerald-700 mt-1">
-                ۱۰۰٪ مورد تأیید
+                ۱ تا ۳ ساعت با پیک موتوری
               </p>
             </div>
           </div>
@@ -382,6 +556,19 @@ export function ProfileClient() {
           >
             <Package className="w-4 h-4" />
             <span>تاریخچه سفارش‌ها ({orders.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("addresses")}
+            className={`px-5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              activeTab === "addresses"
+                ? "bg-[#00B074] text-white shadow-md shadow-emerald-500/20"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/60"
+            }`}
+          >
+            <MapPin className="w-4 h-4" />
+            <span>آدرس‌های تحویل در تهران ({addresses.length})</span>
           </button>
 
           <button
@@ -559,7 +746,414 @@ export function ProfileClient() {
           </div>
         )}
 
-        {/* ================= TAB 2: EDIT PROFILE ================= */}
+        {/* ================= TAB 2: TEHRAN ADDRESSES ================= */}
+        {activeTab === "addresses" && (
+          <div className="space-y-6">
+            
+            {/* Header & Add Button */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                    آدرس‌های منتخب تحویل سفارش در شهر تهران
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#00B074] border border-emerald-200 text-[10px] font-bold">
+                    پوشش کامل مناطق ۲۲‌گانه
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  برای تحویل سریع اکسپرس، آدرس دقیق خود را در مناطق ۲۲‌گانه تهران ذخیره فرمایید.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAddAddressOpen(!isAddAddressOpen)}
+                className="h-11 px-5 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              >
+                {isAddAddressOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                <span>{isAddAddressOpen ? "بستن فرم ثبت آدرس" : "ثبت آدرس جدید در تهران"}</span>
+              </button>
+            </div>
+
+            {/* ================= ADD NEW TEHRAN ADDRESS FORM ================= */}
+            {isAddAddressOpen && (
+              <div className="bg-white rounded-3xl border border-emerald-200/80 p-6 sm:p-8 shadow-xl shadow-emerald-900/5 space-y-6 animate-in slide-in-from-top-4 duration-300">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#00B074] flex items-center justify-center">
+                      <Compass className="w-4 h-4" />
+                    </div>
+                    <h3 className="text-sm sm:text-base font-black text-slate-900">
+                      ثبت آدرس جدید با مشخصات کامل مناطق تهران
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddAddressOpen(false)}
+                    className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleAddAddress} className="space-y-5">
+                  
+                  {/* Step 1: Tehran District Selector */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
+                      <span>۱. انتخاب منطقه شهرداری تهران *</span>
+                      <span className="text-[11px] text-[#00B074] font-normal">
+                        منطقه انتخاب شده: {currentDistrict?.name} ({currentDistrict?.label})
+                      </span>
+                    </label>
+
+                    <select
+                      value={selectedDistrictId}
+                      onChange={(e) => {
+                        const newId = Number(e.target.value);
+                        setSelectedDistrictId(newId);
+                        const dist = TEHRAN_DISTRICTS.find((d) => d.id === newId);
+                        if (dist && dist.neighborhoods.length > 0) {
+                          setSelectedNeighborhood(dist.neighborhoods[0]);
+                          setCustomNeighborhood("");
+                        }
+                      }}
+                      className="w-full h-12 px-4 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs sm:text-sm font-bold text-slate-800 bg-white outline-none cursor-pointer"
+                    >
+                      {TEHRAN_DISTRICTS.map((dist) => (
+                        <option key={dist.id} value={dist.id}>
+                          {dist.name} — {dist.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Step 2: Popular Neighborhoods chips in this District */}
+                  {currentDistrict && currentDistrict.neighborhoods.length > 0 && (
+                    <div className="space-y-2">
+                      <span className="text-[11px] font-bold text-slate-500 block">
+                        ۲. انتخاب سریع محله در {currentDistrict.name}:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 border border-slate-100 rounded-2xl bg-slate-50/60">
+                        {currentDistrict.neighborhoods.map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() => {
+                              setSelectedNeighborhood(n);
+                              setCustomNeighborhood("");
+                            }}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              selectedNeighborhood === n && !customNeighborhood
+                                ? "bg-[#00B074] text-white shadow-xs"
+                                : "bg-white text-slate-700 hover:bg-slate-200 border border-slate-200/80"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Or custom neighborhood input */}
+                      <div className="pt-1">
+                        <input
+                          type="text"
+                          placeholder="یا اگر نام محله در لیست نیست، اینجا بنویسید..."
+                          value={customNeighborhood}
+                          onChange={(e) => setCustomNeighborhood(e.target.value)}
+                          className="w-full h-10 px-3 rounded-xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-800 placeholder:text-slate-400 outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Step 3: Detailed Street, Alley, Plaque, Floor, Unit */}
+                  <div className="space-y-3 pt-2 border-t border-slate-100">
+                    <span className="text-xs font-bold text-slate-800 block">
+                      ۳. جزئیات دقیق معبر و ساختمان:
+                    </span>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-slate-600 block">
+                          خیابان اصلی / بلوار / میدان *
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="مثال: بلوار دریا، خیابان صرافها"
+                          value={addrStreet}
+                          onChange={(e) => setAddrStreet(e.target.value)}
+                          required
+                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-slate-600 block">
+                          خیابان فرعی / کوچه / بن‌بست
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="مثال: کوچه بیست و سوم غربی"
+                          value={addrAlley}
+                          onChange={(e) => setAddrAlley(e.target.value)}
+                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-slate-600 block">
+                          پلاک ساختمان *
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="مثال: ۲۴"
+                          value={addrPlaque}
+                          onChange={(e) => setAddrPlaque(e.target.value)}
+                          required
+                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 font-mono text-center outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-slate-600 block">
+                          طبقه
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="مثال: ۳"
+                          value={addrFloor}
+                          onChange={(e) => setAddrFloor(e.target.value)}
+                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 font-mono text-center outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-slate-600 block">
+                          واحد
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="مثال: ۶"
+                          value={addrUnit}
+                          onChange={(e) => setAddrUnit(e.target.value)}
+                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 font-mono text-center outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Step 4: Postal Code & Receiver details */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-slate-600 block">
+                        کد پستی ۱۰ رقمی تهران
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        maxLength={10}
+                        placeholder="1987654321"
+                        value={addrPostalCode}
+                        onChange={(e) => setAddrPostalCode(e.target.value.replace(/[^0-9]/g, ""))}
+                        className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-mono text-left outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-slate-600 block">
+                        نام تحویل‌گیرنده *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="نام و نام خانوادگی"
+                        value={addrFullName}
+                        onChange={(e) => setAddrFullName(e.target.value)}
+                        required
+                        className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-bold text-slate-900 outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-slate-600 block">
+                        شماره تماس هماهنگی تحویل *
+                      </label>
+                      <input
+                        type="tel"
+                        dir="ltr"
+                        placeholder="09121234567"
+                        value={addrPhone}
+                        onChange={(e) => setAddrPhone(e.target.value)}
+                        required
+                        className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-mono text-left outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Realtime Courier Preview Card */}
+                  <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 space-y-1.5">
+                    <span className="text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#00B074]" />
+                      <span>پیش‌نمایش آدرس کامل ثبت‌شده روی بسته پستی / پیک دارویی:</span>
+                    </span>
+                    <p className="text-xs font-bold text-slate-800 leading-relaxed font-sans">
+                      {previewAddressString}
+                    </p>
+                  </div>
+
+                  {/* Default Checkbox */}
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="checkbox"
+                      id="addr-default"
+                      checked={addrIsDefault}
+                      onChange={(e) => setAddrIsDefault(e.target.checked)}
+                      className="w-4 h-4 text-[#00B074] rounded accent-[#00B074] cursor-pointer"
+                    />
+                    <label htmlFor="addr-default" className="text-xs font-bold text-slate-700 cursor-pointer">
+                      تنظیم به عنوان آدرس پیش‌فرض جهت سفارش‌های بعدی
+                    </label>
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="flex items-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsAddAddressOpen(false)}
+                      className="h-11 px-5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold cursor-pointer"
+                    >
+                      انصراف
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSubmittingAddress}
+                      className="flex-1 h-11 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-500/25 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{isSubmittingAddress ? "در حال ثبت آدرس..." : "تأیید و ذخیره آدرس در تهران"}</span>
+                    </button>
+                  </div>
+
+                </form>
+              </div>
+            )}
+
+            {/* Address List */}
+            {isLoadingAddresses ? (
+              <div className="p-12 text-center bg-white rounded-3xl border border-slate-200">
+                <div className="w-8 h-8 rounded-full border-3 border-emerald-500 border-t-transparent animate-spin mx-auto mb-3" />
+                <p className="text-xs font-bold text-slate-500">در حال دریافت آدرس‌های ثبت‌شده...</p>
+              </div>
+            ) : addresses.length === 0 ? (
+              <div className="p-10 sm:p-14 text-center bg-white rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                <div className="w-16 h-16 rounded-full bg-emerald-50 text-[#00B074] flex items-center justify-center mx-auto">
+                  <MapPin className="w-8 h-8" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-base font-bold text-slate-800">هیچ آدرسی در تهران ذخیره نکرده‌اید</h3>
+                  <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                    با ذخیره آدرس خود در مناطق ۲۲‌گانه تهران، در خریدهای بعدی تنها با یک کلیک سفارش دارویی خود را در سریع‌ترین زمان با پیک اکسپرس دریافت فرمایید.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAddAddressOpen(true)}
+                  className="inline-flex items-center gap-2 px-6 h-11 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>ثبت اولین آدرس در تهران</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {addresses.map((addr) => (
+                  <div
+                    key={addr.id}
+                    className={`rounded-3xl p-5 sm:p-6 bg-white border transition-all duration-300 space-y-3.5 relative flex flex-col justify-between ${
+                      addr.isDefault
+                        ? "border-[#00B074] shadow-md shadow-emerald-500/10 ring-2 ring-emerald-500/10"
+                        : "border-slate-200/80 shadow-sm hover:shadow-md"
+                    }`}
+                  >
+                    <div>
+                      {/* Top Badges */}
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+                            شهر تهران
+                          </span>
+                          {addr.isDefault && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#00B074] text-[10px] font-black flex items-center gap-1">
+                              <Check className="w-3 h-3" />
+                              <span>آدرس پیش‌فرض تحویل</span>
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Delete action */}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAddress(addr.id)}
+                          className="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+                          title="حذف این آدرس"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      {/* Full Address Text */}
+                      <div className="flex items-start gap-2.5 text-slate-800 text-xs sm:text-sm font-bold leading-relaxed mb-3">
+                        <MapPin className="w-4 h-4 text-[#00B074] flex-shrink-0 mt-0.5" />
+                        <span>{addr.address}</span>
+                      </div>
+
+                      {/* Recipient Details */}
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+                        <div>
+                          <span className="text-[10px] text-slate-400 block font-bold">تحویل‌گیرنده:</span>
+                          <span className="font-bold text-slate-800">{addr.fullName}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-400 block font-bold">شماره تماس:</span>
+                          <span className="font-bold text-slate-800 font-mono" dir="ltr">{addr.phone}</span>
+                        </div>
+                        {addr.postalCode && (
+                          <div className="col-span-2 pt-1">
+                            <span className="text-[10px] text-slate-400 block font-bold">کد پستی ۱۰ رقمی:</span>
+                            <span className="font-mono text-xs font-bold text-slate-700" dir="ltr">
+                              {addr.postalCode}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Bottom Default Setter */}
+                    {!addr.isDefault && (
+                      <div className="pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => handleSetDefaultAddress(addr.id)}
+                          className="w-full h-9 rounded-xl border border-slate-200 hover:border-[#00B074] hover:bg-emerald-50 text-slate-600 hover:text-[#00B074] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>انتخاب به عنوان آدرس پیش‌فرض</span>
+                        </button>
+                      </div>
+                    )}
+
+                  </div>
+                ))}
+              </div>
+            )}
+
+          </div>
+        )}
+
+        {/* ================= TAB 3: EDIT PROFILE ================= */}
         {activeTab === "profile" && (
           <div className="max-w-xl bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-md">
             <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mb-4">
@@ -627,7 +1221,7 @@ export function ProfileClient() {
           </div>
         )}
 
-        {/* ================= TAB 3: SECURITY ================= */}
+        {/* ================= TAB 4: SECURITY ================= */}
         {activeTab === "security" && (
           <div className="max-w-xl bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-md">
             <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mb-2">

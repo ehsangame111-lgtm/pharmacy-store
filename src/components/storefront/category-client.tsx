@@ -418,16 +418,18 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
                     </div>
 
                     {/* Image */}
-                    <div className="w-full h-36 rounded-2xl bg-slate-50 flex items-center justify-center overflow-hidden mb-2.5 relative group-hover:scale-102 transition-transform duration-300 border border-slate-100">
-                      <Image
-                        src={product.imageUrl}
-                        alt={product.name}
-                        fill
-                        sizes="(max-width: 768px) 50vw, 20vw"
-                        className="object-cover"
-                        unoptimized
-                      />
-                    </div>
+                    <Link href={`/product/${product.id}`} className="block">
+                      <div className="w-full h-36 rounded-2xl bg-slate-50 flex items-center justify-center overflow-hidden mb-2.5 relative group-hover:scale-102 transition-transform duration-300 border border-slate-100 cursor-pointer">
+                        <Image
+                          src={product.imageUrl}
+                          alt={product.name}
+                          fill
+                          sizes="(max-width: 768px) 50vw, 20vw"
+                          className="object-cover"
+                          unoptimized
+                        />
+                      </div>
+                    </Link>
 
                     {/* Category & Brand */}
                     <p className="text-[10px] text-slate-400 font-medium truncate mb-0.5">
@@ -435,9 +437,11 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
                     </p>
 
                     {/* Title */}
-                    <h3 className="text-xs font-bold text-slate-800 line-clamp-2 leading-relaxed mb-2 group-hover:text-slate-950 transition-colors h-9">
-                      {product.name}
-                    </h3>
+                    <Link href={`/product/${product.id}`} className="block">
+                      <h3 className="text-xs font-bold text-slate-800 line-clamp-2 leading-relaxed mb-2 hover:text-[#00B074] transition-colors h-9 cursor-pointer">
+                        {product.name}
+                      </h3>
+                    </Link>
 
                     {/* Stock Status Badge (Mandatory Requirement) */}
                     <div className="mb-2">

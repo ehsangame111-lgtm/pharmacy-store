@@ -7,6 +7,7 @@ export interface FormattedProduct {
   sku: string;
   description: string | null;
   dosageInstructions?: string | null;
+  sideEffects?: string | null;
   storageConditions?: string | null;
   price: number; // in Toman
   discountPrice: number | null; // in Toman
@@ -20,7 +21,76 @@ export interface FormattedProduct {
   batchNumber: string;
   expiry: string;
   imageUrl: string;
+  images?: string[];
   rating: number;
+}
+
+function formatImageUrl(imgUrl?: string | null): string {
+  if (!imgUrl) return "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80";
+  if (imgUrl.includes("pub-az-drug-store.r2.dev/")) {
+    const key = imgUrl.split("pub-az-drug-store.r2.dev/")[1];
+    return `/api/media/${key}`;
+  }
+  return imgUrl;
+}
+
+export function formatProductRow(p: any): FormattedProduct {
+  const activeBatch = p.inventory?.[0];
+  let expiryYearMonth = "۱۴۰۷/۰۸";
+  if (activeBatch?.expiryDate) {
+    const d = new Date(activeBatch.expiryDate);
+    expiryYearMonth = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  let badge = "اورجینال";
+  if (p.discountPrice && Number(p.discountPrice) < Number(p.price)) {
+    badge = "تخفیف ویژه";
+  } else if (p.isFeatured) {
+    badge = "پرفروش";
+  }
+
+  // Convert prices to standard Iranian Toman (e.g. 485,000 Toman)
+  const rawPrice = Number(p.price);
+  const priceInToman = rawPrice < 10000 ? rawPrice * 1000 : rawPrice;
+  const discountInToman = p.discountPrice
+    ? Number(p.discountPrice) < 10000
+      ? Number(p.discountPrice) * 1000
+      : Number(p.discountPrice)
+    : null;
+
+  const rawImages: string[] = [];
+  if (Array.isArray(p.images) && p.images.length > 0) {
+    p.images.forEach((im: any) => {
+      if (im?.imageUrl) rawImages.push(formatImageUrl(im.imageUrl));
+    });
+  }
+
+  const primaryImg = rawImages[0] || formatImageUrl(p.imageUrl);
+
+  return {
+    id: p.id,
+    name: p.name,
+    slug: p.slug,
+    sku: p.sku,
+    description: p.description,
+    dosageInstructions: p.dosageInstructions,
+    sideEffects: p.sideEffects,
+    storageConditions: p.storageConditions,
+    price: priceInToman,
+    discountPrice: discountInToman,
+    requiresPrescription: Boolean(p.requiresPrescription),
+    categoryId: p.categoryId,
+    category: p.category?.name || "مکمل‌های تخصصی",
+    brand: p.brand?.name ?? "تخصصی دارویی",
+    badge,
+    inStock: (activeBatch?.quantity ?? 10) > 0,
+    stock: activeBatch?.quantity ?? 10,
+    batchNumber: activeBatch?.batchNumber ?? "AZ-BTH-2026",
+    expiry: expiryYearMonth,
+    imageUrl: primaryImg,
+    images: rawImages.length > 0 ? rawImages : [primaryImg],
+    rating: 4.8,
+  };
 }
 
 export async function getFeaturedProducts(): Promise<FormattedProduct[]> {
@@ -43,66 +113,108 @@ export async function getFeaturedProducts(): Promise<FormattedProduct[]> {
       return [];
     }
 
-    return products.map((p: any) => {
-      const activeBatch = p.inventory?.[0];
-      let expiryYearMonth = "۱۴۰۷/۰۸";
-      if (activeBatch?.expiryDate) {
-        const d = new Date(activeBatch.expiryDate);
-        expiryYearMonth = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}`;
-      }
-
-      let badge = "اورجینال";
-      if (p.discountPrice && Number(p.discountPrice) < Number(p.price)) {
-        badge = "تخفیف ویژه";
-      } else if (p.isFeatured) {
-        badge = "پرفروش";
-      }
-
-      // Convert prices to standard Iranian Toman (e.g. 485,000 Toman)
-      const rawPrice = Number(p.price);
-      const priceInToman = rawPrice < 10000 ? rawPrice * 1000 : rawPrice;
-      const discountInToman = p.discountPrice
-        ? Number(p.discountPrice) < 10000
-          ? Number(p.discountPrice) * 1000
-          : Number(p.discountPrice)
-        : null;
-
-      let img = p.images?.[0]?.imageUrl || "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80";
-      if (img.includes("pub-az-drug-store.r2.dev/")) {
-        const key = img.split("pub-az-drug-store.r2.dev/")[1];
-        img = `/api/media/${key}`;
-      }
-
-      return {
-        id: p.id,
-        name: p.name,
-        slug: p.slug,
-        sku: p.sku,
-        description: p.description,
-        dosageInstructions: p.dosageInstructions,
-        storageConditions: p.storageConditions,
-        price: priceInToman,
-        discountPrice: discountInToman,
-        requiresPrescription: Boolean(p.requiresPrescription),
-        categoryId: p.categoryId,
-        category: p.category?.name || "مکمل‌های تخصصی",
-        brand: p.brand?.name ?? "تخصصی دارویی",
-        badge,
-        inStock: (activeBatch?.quantity ?? 10) > 0,
-        stock: activeBatch?.quantity ?? 10,
-        batchNumber: activeBatch?.batchNumber ?? "AZ-BTH-2026",
-        expiry: expiryYearMonth,
-        imageUrl: img,
-        rating: 4.8,
-      };
-    });
+    return products.map(formatProductRow);
   } catch (error) {
     console.error("Query failed in getFeaturedProducts:", error);
     return [];
   }
 }
 
-export async function getCategories() {
+export async function getProductByIdOrSlug(idOrSlug: string): Promise<FormattedProduct | null> {
+  try {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+    let query = supabaseAdmin
+      .from("Product")
+      .select(`
+        *,
+        category:Category(id, name, slug),
+        brand:Brand(name),
+        images:ProductImage(imageUrl, isPrimary, sortOrder),
+        inventory:Inventory(batchNumber, quantity, expiryDate)
+      `);
+
+    if (isUuid) {
+      query = query.eq("id", idOrSlug);
+    } else {
+      query = query.eq("slug", idOrSlug);
+    }
+
+    const { data: product, error } = await query.maybeSingle();
+
+    if (error || !product) {
+      // Fallback: try alternate field
+      const fallbackQuery = isUuid
+        ? supabaseAdmin.from("Product").select(`*, category:Category(id, name, slug), brand:Brand(name), images:ProductImage(imageUrl, isPrimary, sortOrder), inventory:Inventory(batchNumber, quantity, expiryDate)`).eq("slug", idOrSlug)
+        : supabaseAdmin.from("Product").select(`*, category:Category(id, name, slug), brand:Brand(name), images:ProductImage(imageUrl, isPrimary, sortOrder), inventory:Inventory(batchNumber, quantity, expiryDate)`).eq("id", idOrSlug);
+      const { data: fbData } = await fallbackQuery.maybeSingle();
+      if (fbData) return formatProductRow(fbData);
+      return null;
+    }
+
+    return formatProductRow(product);
+  } catch (error) {
+    console.error("Error in getProductByIdOrSlug:", error);
+    return null;
+  }
+}
+
+export async function getRelatedProducts(
+  productId: string,
+  categoryId?: string,
+  limit = 6
+): Promise<FormattedProduct[]> {
+  try {
+    let query = supabaseAdmin
+      .from("Product")
+      .select(`
+        *,
+        category:Category(name),
+        brand:Brand(name),
+        images:ProductImage(imageUrl, isPrimary),
+        inventory:Inventory(batchNumber, quantity, expiryDate)
+      `)
+      .eq("status", "PUBLISHED")
+      .neq("id", productId)
+      .limit(limit);
+
+    if (categoryId) {
+      query = query.eq("categoryId", categoryId);
+    }
+
+    const { data: products, error } = await query;
+
+    if (!error && products && products.length >= 2) {
+      return products.map(formatProductRow);
+    }
+
+    const { data: allProducts } = await supabaseAdmin
+      .from("Product")
+      .select(`
+        *,
+        category:Category(name),
+        brand:Brand(name),
+        images:ProductImage(imageUrl, isPrimary),
+        inventory:Inventory(batchNumber, quantity, expiryDate)
+      `)
+      .eq("status", "PUBLISHED")
+      .neq("id", productId)
+      .limit(limit);
+
+    return (allProducts || []).map(formatProductRow);
+  } catch (error) {
+    console.error("Error in getRelatedProducts:", error);
+    return [];
+  }
+}
+
+export interface CategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  parentId?: string | null;
+}
+
+export async function getCategories(): Promise<CategoryItem[]> {
   try {
     const { data: categories } = await supabaseAdmin
       .from("Category")

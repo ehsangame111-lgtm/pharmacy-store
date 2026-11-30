@@ -201,7 +201,7 @@ export function LoginClient() {
                   placeholder="ali@example.com یا 0912..."
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
-                  className="w-full h-12 pr-10 pl-4 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs sm:text-sm text-slate-900 font-sans outline-none transition-all placeholder:text-slate-400 placeholder:text-right"
+                  className="w-full h-12 pr-10 pl-4 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs sm:text-sm text-slate-900 font-sans outline-none transition-all placeholder:text-slate-400 placeholder:text-right shadow-xs font-bold"
                   required
                 />
                 <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
@@ -224,7 +224,7 @@ export function LoginClient() {
                   placeholder="••••••••"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  className="w-full h-12 pr-10 pl-11 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs sm:text-sm text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-12 pr-10 pl-11 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs sm:text-sm text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400 shadow-xs font-bold"
                   required
                 />
                 <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
@@ -302,7 +302,7 @@ export function LoginClient() {
                   placeholder="مثال: علی"
                   value={regFirstName}
                   onChange={(e) => setRegFirstName(e.target.value)}
-                  className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs text-slate-900 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 shadow-xs"
                   required
                 />
               </div>
@@ -315,7 +315,7 @@ export function LoginClient() {
                   placeholder="مثال: رحمانی"
                   value={regLastName}
                   onChange={(e) => setRegLastName(e.target.value)}
-                  className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs text-slate-900 outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 shadow-xs"
                   required
                 />
               </div>
@@ -333,7 +333,7 @@ export function LoginClient() {
                   placeholder="user@example.com"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  className="w-full h-11 pr-10 pl-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-right"
+                  className="w-full h-11 pr-10 pl-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-right shadow-xs"
                   required
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
@@ -354,7 +354,7 @@ export function LoginClient() {
                   placeholder="09121234567"
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
-                  className="w-full h-11 pr-10 pl-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-right"
+                  className="w-full h-11 pr-10 pl-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-right shadow-xs font-mono"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
                   <Phone className="w-4 h-4" />
@@ -374,7 +374,7 @@ export function LoginClient() {
                   placeholder="حداقل ۶ کاراکتر"
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
-                  className="w-full h-11 pr-10 pl-11 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400"
+                  className="w-full h-11 pr-10 pl-11 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400 shadow-xs"
                   required
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
@@ -401,7 +401,7 @@ export function LoginClient() {
                 placeholder="تکرار همان رمز"
                 value={regConfirmPassword}
                 onChange={(e) => setRegConfirmPassword(e.target.value)}
-                className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400"
+                className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400 shadow-xs"
                 required
               />
             </div>

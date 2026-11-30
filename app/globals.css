@@ -168,3 +168,26 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #60a5fa;
 }
+
+/* High-Contrast Professional Form Controls */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="color"]):not([type="range"]):not([type="hidden"]),
+textarea,
+select {
+  border-color: #cbd5e1;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="color"]):not([type="range"]):not([type="hidden"]):hover,
+textarea:hover,
+select:hover {
+  border-color: #94a3b8;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="color"]):not([type="range"]):not([type="hidden"]):focus,
+textarea:focus,
+select:focus {
+  border-color: #00B074 !important;
+  box-shadow: 0 0 0 4px rgba(0, 176, 116, 0.15) !important;
+  outline: none !important;
+  background-color: #ffffff !important;
+}

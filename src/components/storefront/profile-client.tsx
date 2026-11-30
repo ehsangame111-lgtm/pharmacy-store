@@ -819,7 +819,7 @@ export function ProfileClient() {
                           setCustomNeighborhood("");
                         }
                       }}
-                      className="w-full h-12 px-4 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs sm:text-sm font-bold text-slate-800 bg-white outline-none cursor-pointer"
+                      className="w-full h-12 px-4 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50/80 hover:bg-white focus:bg-white outline-none cursor-pointer transition-all shadow-xs"
                     >
                       {TEHRAN_DISTRICTS.map((dist) => (
                         <option key={dist.id} value={dist.id}>
@@ -862,7 +862,7 @@ export function ProfileClient() {
                           placeholder="یا اگر نام محله در لیست نیست، اینجا بنویسید..."
                           value={customNeighborhood}
                           onChange={(e) => setCustomNeighborhood(e.target.value)}
-                          className="w-full h-10 px-3 rounded-xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-800 placeholder:text-slate-400 outline-none"
+                          className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-800 placeholder:text-slate-400 outline-none transition-all shadow-xs"
                         />
                       </div>
                     </div>
@@ -885,7 +885,7 @@ export function ProfileClient() {
                           value={addrStreet}
                           onChange={(e) => setAddrStreet(e.target.value)}
                           required
-                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 outline-none"
+                          className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all shadow-xs"
                         />
                       </div>
 
@@ -898,7 +898,7 @@ export function ProfileClient() {
                           placeholder="مثال: کوچه بیست و سوم غربی"
                           value={addrAlley}
                           onChange={(e) => setAddrAlley(e.target.value)}
-                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 outline-none"
+                          className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all shadow-xs"
                         />
                       </div>
                     </div>
@@ -914,7 +914,7 @@ export function ProfileClient() {
                           value={addrPlaque}
                           onChange={(e) => setAddrPlaque(e.target.value)}
                           required
-                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 font-mono text-center outline-none"
+                          className="w-full h-11 px-3 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs text-slate-900 font-mono font-bold text-center outline-none transition-all shadow-xs"
                         />
                       </div>
 
@@ -927,7 +927,7 @@ export function ProfileClient() {
                           placeholder="مثال: ۳"
                           value={addrFloor}
                           onChange={(e) => setAddrFloor(e.target.value)}
-                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 font-mono text-center outline-none"
+                          className="w-full h-11 px-3 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs text-slate-900 font-mono font-bold text-center outline-none transition-all shadow-xs"
                         />
                       </div>
 
@@ -940,7 +940,7 @@ export function ProfileClient() {
                           placeholder="مثال: ۶"
                           value={addrUnit}
                           onChange={(e) => setAddrUnit(e.target.value)}
-                          className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs text-slate-900 font-mono text-center outline-none"
+                          className="w-full h-11 px-3 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs text-slate-900 font-mono font-bold text-center outline-none transition-all shadow-xs"
                         />
                       </div>
                     </div>
@@ -959,7 +959,7 @@ export function ProfileClient() {
                         placeholder="1987654321"
                         value={addrPostalCode}
                         onChange={(e) => setAddrPostalCode(e.target.value.replace(/[^0-9]/g, ""))}
-                        className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-mono text-left outline-none"
+                        className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-left outline-none transition-all shadow-xs"
                       />
                     </div>
 
@@ -973,7 +973,7 @@ export function ProfileClient() {
                         value={addrFullName}
                         onChange={(e) => setAddrFullName(e.target.value)}
                         required
-                        className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-bold text-slate-900 outline-none"
+                        className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all shadow-xs"
                       />
                     </div>
 
@@ -988,7 +988,7 @@ export function ProfileClient() {
                         value={addrPhone}
                         onChange={(e) => setAddrPhone(e.target.value)}
                         required
-                        className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-mono text-left outline-none"
+                        className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-left outline-none transition-all shadow-xs"
                       />
                     </div>
                   </div>
@@ -1169,7 +1169,7 @@ export function ProfileClient() {
                     type="text"
                     value={editFirstName}
                     onChange={(e) => setEditFirstName(e.target.value)}
-                    className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs font-bold text-slate-900 outline-none"
+                    className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all shadow-xs"
                     required
                   />
                 </div>
@@ -1179,7 +1179,7 @@ export function ProfileClient() {
                     type="text"
                     value={editLastName}
                     onChange={(e) => setEditLastName(e.target.value)}
-                    className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs font-bold text-slate-900 outline-none"
+                    className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all shadow-xs"
                     required
                   />
                 </div>
@@ -1192,7 +1192,7 @@ export function ProfileClient() {
                   dir="ltr"
                   disabled
                   value={user.email}
-                  className="w-full h-11 px-3 rounded-2xl border border-slate-200 bg-slate-100 text-xs font-bold text-slate-500 outline-none cursor-not-allowed"
+                  className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200 bg-slate-100 text-xs font-bold text-slate-500 outline-none cursor-not-allowed font-mono"
                 />
               </div>
 
@@ -1204,7 +1204,7 @@ export function ProfileClient() {
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
                   placeholder="09121234567"
-                  className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/10 text-xs font-bold text-slate-900 outline-none"
+                  className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 font-mono text-left outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -1241,7 +1241,7 @@ export function ProfileClient() {
                     dir="ltr"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full h-11 pr-3 pl-10 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-mono outline-none"
+                    className="w-full h-11 pr-3.5 pl-10 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-slate-900 outline-none transition-all shadow-xs"
                     required
                   />
                   <button
@@ -1263,7 +1263,7 @@ export function ProfileClient() {
                     placeholder="حداقل ۶ نویسه"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full h-11 pr-3 pl-10 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-mono outline-none"
+                    className="w-full h-11 pr-3.5 pl-10 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-slate-900 outline-none transition-all shadow-xs"
                     required
                   />
                   <button
@@ -1283,7 +1283,7 @@ export function ProfileClient() {
                   dir="ltr"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full h-11 px-3 rounded-2xl border border-slate-200 focus:border-[#00B074] text-xs font-mono outline-none"
+                  className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-slate-900 outline-none transition-all shadow-xs"
                   required
                 />
               </div>

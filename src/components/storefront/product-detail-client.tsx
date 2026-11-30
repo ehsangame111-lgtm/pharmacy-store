@@ -36,6 +36,8 @@ import {
   Menu,
   Eye,
   User,
+  Phone,
+  Mail,
 } from "lucide-react";
 import { FormattedProduct, CategoryItem, BankAccountInfo } from "@/services/product-service";
 import { useCartStore } from "@/stores/cart-store";
@@ -1080,58 +1082,83 @@ export function ProductDetailClient({
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1">نام *</label>
+                        <label className="text-xs font-black text-slate-800 flex items-center gap-1 mb-1.5">
+                          <User className="w-3.5 h-3.5 text-slate-500" />
+                          <span>نام</span>
+                          <span className="text-rose-500 font-bold">*</span>
+                        </label>
                         <input
                           type="text"
                           value={customerFirstName}
                           onChange={(e) => setCustomerFirstName(e.target.value)}
                           placeholder="مثال: علی"
-                          className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-bold focus:border-[#00B074] focus:outline-none"
+                          className="w-full h-11 px-3.5 rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal outline-none transition-all duration-200 shadow-xs"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1">نام خانوادگی *</label>
+                        <label className="text-xs font-black text-slate-800 flex items-center gap-1 mb-1.5">
+                          <User className="w-3.5 h-3.5 text-slate-500" />
+                          <span>نام خانوادگی</span>
+                          <span className="text-rose-500 font-bold">*</span>
+                        </label>
                         <input
                           type="text"
                           value={customerLastName}
                           onChange={(e) => setCustomerLastName(e.target.value)}
                           placeholder="مثال: محمدی"
-                          className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-bold focus:border-[#00B074] focus:outline-none"
+                          className="w-full h-11 px-3.5 rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal outline-none transition-all duration-200 shadow-xs"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">شماره تماس همراه (جهت هماهنگی پیک) *</label>
+                      <label className="text-xs font-black text-slate-800 flex items-center justify-between mb-1.5">
+                        <span className="flex items-center gap-1">
+                          <Phone className="w-3.5 h-3.5 text-slate-500" />
+                          <span>شماره تماس همراه</span>
+                          <span className="text-rose-500 font-bold">*</span>
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-normal">(جهت هماهنگی پیک)</span>
+                      </label>
                       <input
                         type="tel"
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                        className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-mono font-bold focus:border-[#00B074] focus:outline-none text-left"
+                        className="w-full h-11 px-3.5 rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal outline-none transition-all duration-200 shadow-xs text-left"
                         dir="ltr"
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">آدرس دقیق پستی منزل یا محل تحویل *</label>
+                      <label className="text-xs font-black text-slate-800 flex items-center gap-1 mb-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                        <span>آدرس دقیق پستی منزل یا محل تحویل</span>
+                        <span className="text-rose-500 font-bold">*</span>
+                      </label>
                       <textarea
                         value={deliveryAddress}
                         onChange={(e) => setDeliveryAddress(e.target.value)}
-                        placeholder="استان، شهر، خیابان، پلاک، واحد..."
+                        placeholder="استان، شهر، خیابان، کوچه، پلاک، واحد..."
                         rows={3}
-                        className="w-full p-3 rounded-xl border border-slate-200 text-xs font-bold focus:border-[#00B074] focus:outline-none"
+                        className="w-full p-3.5 rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal outline-none transition-all duration-200 shadow-xs leading-relaxed"
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">آدرس ایمیل (اختیاری)</label>
+                      <label className="text-xs font-black text-slate-800 flex items-center justify-between mb-1.5">
+                        <span className="flex items-center gap-1">
+                          <Mail className="w-3.5 h-3.5 text-slate-500" />
+                          <span>آدرس ایمیل</span>
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-normal">(اختیاری جهت ارسال فاکتور)</span>
+                      </label>
                       <input
                         type="email"
                         value={customerEmail}
                         onChange={(e) => setCustomerEmail(e.target.value)}
                         placeholder="email@example.com"
-                        className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-mono focus:border-[#00B074] focus:outline-none text-left"
+                        className="w-full h-11 px-3.5 rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono text-slate-900 placeholder:text-slate-400 placeholder:font-normal outline-none transition-all duration-200 shadow-xs text-left"
                         dir="ltr"
                       />
                     </div>

@@ -43,7 +43,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Tag,
-  Shield
+  Shield,
+  Phone,
+  Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -1445,8 +1447,10 @@ export function HomeClient({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">
-                        نام *
+                      <label className="text-xs font-black text-slate-800 flex items-center gap-1 mb-1.5">
+                        <User className="w-3.5 h-3.5 text-slate-500" />
+                        <span>نام</span>
+                        <span className="text-rose-500 font-bold">*</span>
                       </label>
                       <Input
                         type="text"
@@ -1454,12 +1458,14 @@ export function HomeClient({
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         required
-                        className="h-11 text-xs rounded-xl bg-white border-slate-200"
+                        className="h-11 text-xs rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-bold placeholder:text-slate-400 placeholder:font-normal transition-all duration-200 shadow-xs"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">
-                        نام خانوادگی *
+                      <label className="text-xs font-black text-slate-800 flex items-center gap-1 mb-1.5">
+                        <User className="w-3.5 h-3.5 text-slate-500" />
+                        <span>نام خانوادگی</span>
+                        <span className="text-rose-500 font-bold">*</span>
                       </label>
                       <Input
                         type="text"
@@ -1467,43 +1473,54 @@ export function HomeClient({
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
                         required
-                        className="h-11 text-xs rounded-xl bg-white border-slate-200"
+                        className="h-11 text-xs rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-bold placeholder:text-slate-400 placeholder:font-normal transition-all duration-200 shadow-xs"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
-                      شماره تماس همراه (جهت هماهنگی پیک) *
+                    <label className="text-xs font-black text-slate-800 flex items-center justify-between mb-1.5">
+                      <span className="flex items-center gap-1">
+                        <Phone className="w-3.5 h-3.5 text-slate-500" />
+                        <span>شماره تماس همراه</span>
+                        <span className="text-rose-500 font-bold">*</span>
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-normal">(جهت هماهنگی پیک)</span>
                     </label>
                     <Input
                       type="tel"
-                      placeholder="مثال: 09123456789"
+                      placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       required
                       dir="ltr"
-                      className="h-11 text-xs rounded-xl bg-white border-slate-200 font-mono text-left"
+                      className="h-11 text-xs rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-mono font-bold placeholder:text-slate-400 placeholder:font-normal transition-all duration-200 shadow-xs text-left"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
-                      آدرس دقیق پستی منزل یا محل تحویل *
+                    <label className="text-xs font-black text-slate-800 flex items-center gap-1 mb-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                      <span>آدرس دقیق پستی منزل یا محل تحویل</span>
+                      <span className="text-rose-500 font-bold">*</span>
                     </label>
                     <textarea
-                      placeholder="مثال: تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۱۲، واحد ۴"
+                      placeholder="استان، شهر، خیابان، کوچه، پلاک، واحد..."
                       value={customerAddress}
                       onChange={(e) => setCustomerAddress(e.target.value)}
                       required
                       rows={3}
-                      className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900"
+                      className="w-full text-xs p-3.5 rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:outline-none focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-bold placeholder:text-slate-400 placeholder:font-normal transition-all duration-200 shadow-xs leading-relaxed"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">
-                      آدرس ایمیل <span className="text-slate-400 font-normal">(اختیاری)</span>
+                    <label className="text-xs font-black text-slate-800 flex items-center justify-between mb-1.5">
+                      <span className="flex items-center gap-1">
+                        <Mail className="w-3.5 h-3.5 text-slate-500" />
+                        <span>آدرس ایمیل</span>
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-normal">(اختیاری جهت ارسال فاکتور)</span>
                     </label>
                     <Input
                       type="email"
@@ -1511,7 +1528,7 @@ export function HomeClient({
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
                       dir="ltr"
-                      className="h-11 text-xs rounded-xl bg-white border-slate-200 font-mono text-left"
+                      className="h-11 text-xs rounded-xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-slate-900 font-mono placeholder:text-slate-400 placeholder:font-normal transition-all duration-200 shadow-xs text-left"
                     />
                   </div>
 
@@ -2026,7 +2043,7 @@ export function HomeClient({
                     value={authName}
                     onChange={(e) => setAuthName(e.target.value)}
                     required
-                    className="h-11 rounded-xl text-xs bg-slate-50 border-slate-200"
+                    className="h-11 rounded-xl text-xs bg-slate-50/80 border-2 border-slate-200/90 hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15"
                   />
                 </div>
               )}
@@ -2042,7 +2059,7 @@ export function HomeClient({
                   onChange={(e) => setAuthPhone(e.target.value)}
                   required
                   dir="ltr"
-                  className="h-11 rounded-xl text-xs bg-slate-50 border-slate-200 font-mono text-left"
+                  className="h-11 rounded-xl text-xs bg-slate-50/80 border-2 border-slate-200/90 hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 font-mono text-left"
                 />
               </div>
 
@@ -2057,7 +2074,7 @@ export function HomeClient({
                   onChange={(e) => setAuthPassword(e.target.value)}
                   required
                   dir="ltr"
-                  className="h-11 rounded-xl text-xs bg-slate-50 border-slate-200 font-mono text-left"
+                  className="h-11 rounded-xl text-xs bg-slate-50/80 border-2 border-slate-200/90 hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 font-mono text-left"
                 />
               </div>
 

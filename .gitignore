@@ -29,6 +29,7 @@ dist/
 .DS_Store
 Thumbs.db
 *.pem
+.agents/
 
 # debug
 npm-debug.log*

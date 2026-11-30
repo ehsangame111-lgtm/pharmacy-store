@@ -683,15 +683,15 @@ export function HomeClient({
               {/* Right Column (in RTL): Interactive Advertisement Hero Carousel Card (100% FIXED DIMENSIONS) */}
               <div className="lg:col-span-7 xl:col-span-7 relative z-20 flex items-center justify-center lg:justify-start pb-6 sm:pb-8 lg:pb-10 pt-2">
 
-                {/* The 100% Fixed-Size White Glass Card: Never resizes or jumps between slides */}
-                <div className="relative w-full max-w-[650px] lg:w-[630px] xl:w-[670px] h-[430px] sm:h-[450px] rounded-[32px] sm:rounded-[36px] bg-white/95 backdrop-blur-md p-5 sm:p-7 shadow-2xl shadow-slate-900/10 border border-white/80 overflow-hidden flex flex-col justify-between">
+                {/* The 100% Fixed-Size White Glass Card: 50/50 Split (Left: Portrait Photo, Right: Content) */}
+                <div className="relative w-full max-w-[660px] lg:w-[640px] xl:w-[690px] h-[440px] sm:h-[460px] rounded-[32px] sm:rounded-[36px] bg-white/95 backdrop-blur-xl p-4 sm:p-5 lg:p-6 shadow-2xl shadow-slate-900/10 border border-white/90 overflow-hidden flex flex-col justify-between">
 
                   {/* Carousel Navigation Arrow - Left */}
                   <button
                     type="button"
                     onClick={handlePrevBanner}
                     aria-label="اسلاید قبلی"
-                    className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-md flex items-center justify-center border border-slate-100 transition-all active:scale-95 cursor-pointer hover:shadow-lg"
+                    className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center border border-slate-100 backdrop-blur-xs transition-all active:scale-95 cursor-pointer hover:shadow-lg hover:text-emerald-600"
                   >
                     <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
                   </button>
@@ -701,94 +701,96 @@ export function HomeClient({
                     type="button"
                     onClick={handleNextBanner}
                     aria-label="اسلاید بعدی"
-                    className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-md flex items-center justify-center border border-slate-100 transition-all active:scale-95 cursor-pointer hover:shadow-lg"
+                    className="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center border border-slate-100 backdrop-blur-xs transition-all active:scale-95 cursor-pointer hover:shadow-lg hover:text-emerald-600"
                   >
                     <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
                   </button>
 
-                  {/* Top Header Row of the Card: Tag Badge & Shield Badge (FIXED HEIGHT) */}
-                  <div className="flex items-center justify-between gap-3 px-1 sm:px-2 h-10 flex-shrink-0">
+                  {/* 50/50 Split Grid: Column 1 (Right in RTL): Text/CTA | Column 2 (Left in RTL): Portrait Photo */}
+                  <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:gap-6 items-stretch h-[calc(100%-24px)] w-full">
 
-                    {/* Right Badge (in RTL): Green Pill Tag */}
-                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00B074] text-white text-xs sm:text-sm font-black shadow-sm">
-                      <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>{activeBanner.badge || "ویژه این ماه"}</span>
-                    </div>
-
-                    {/* Left Badge (in RTL): Emerald Shield Pill Badge */}
-                    <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-100/90 shadow-2xs">
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#00B074] flex items-center justify-center text-white shadow-xs">
-                        <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white" />
+                    {/* Right Side (in RTL): Badges, Title, Subtitle, CTA Button */}
+                    <div className="flex flex-col justify-between h-full py-1 sm:py-2 text-right pr-4 sm:pr-6 pl-1 sm:pl-2">
+                      
+                      {/* Top Row: Event Badge */}
+                      <div className="flex items-center justify-start flex-shrink-0">
+                        <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-[#00B074] to-emerald-600 text-white text-[11px] sm:text-xs lg:text-sm font-black shadow-sm">
+                          <Tag className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          <span>{activeBanner.badge || "ویژه این ماه"}</span>
+                        </div>
                       </div>
-                      <div className="text-right leading-tight">
-                        <div className="text-[11px] sm:text-xs font-black text-[#00B074]">سلامت شما</div>
-                        <div className="text-[9px] sm:text-[10px] font-bold text-slate-600">{activeBanner.tagText || "اولویت ماست"}</div>
-                      </div>
-                    </div>
-                  </div>
 
-                  {/* Content Grid inside Card: Text + Ad Image (FIXED HEIGHT & UNIFORM FONTS) */}
-                  <div className="grid grid-cols-12 gap-3 sm:gap-4 items-center px-1 sm:px-2 h-[290px] flex-shrink-0">
-
-                    {/* Text Side (Right in RTL, 7 cols): Fixed flex container */}
-                    <div className="col-span-7 flex flex-col justify-between h-full py-2 text-right">
-
-                      {/* Main Title: Fixed height, uniform bold typography */}
-                      <div className="h-[96px] flex items-center">
-                        <h2 className="text-xl sm:text-2xl lg:text-[26px] font-black text-slate-900 leading-snug tracking-tight line-clamp-2">
+                      {/* Middle Area: Bold Title & Discount Description */}
+                      <div className="flex flex-col justify-center my-auto space-y-2 sm:space-y-3">
+                        <h2 className="text-lg sm:text-2xl lg:text-[28px] font-black text-slate-900 leading-snug tracking-tight line-clamp-2">
                           {activeBanner.title}
                         </h2>
-                      </div>
 
-                      {/* Subtitle / Discount Highlight: Fixed height, uniform styling */}
-                      <div className="h-[56px] flex flex-col justify-center space-y-0.5">
-                        <div className="text-base sm:text-lg lg:text-xl font-black text-[#00B074] truncate">
-                          {activeBanner.subtitle?.includes(" در ")
-                            ? activeBanner.subtitle.split(" در ")[0]
-                            : activeBanner.subtitle || "تخفیف ویژه در تمام محصولات منتخب"}
-                        </div>
-                        {activeBanner.subtitle?.includes(" در ") && (
-                          <div className="text-xs sm:text-sm font-bold text-slate-600 truncate">
-                            در {activeBanner.subtitle.split(" در ")[1]}
+                        <div className="space-y-0.5 sm:space-y-1">
+                          <div className="text-xs sm:text-base lg:text-lg font-black text-[#00B074] line-clamp-1">
+                            {activeBanner.subtitle?.includes(" در ")
+                              ? activeBanner.subtitle.split(" در ")[0]
+                              : activeBanner.subtitle || "تخفیف ویژه در تمام محصولات منتخب"}
                           </div>
-                        )}
+                          {activeBanner.subtitle?.includes(" در ") && (
+                            <div className="text-[10px] sm:text-xs lg:text-sm font-bold text-slate-500 line-clamp-1">
+                              در {activeBanner.subtitle.split(" در ")[1]}
+                            </div>
+                          )}
+                        </div>
                       </div>
 
-                      {/* CTA Button: Fixed height, uniform green button */}
-                      <div className="h-[52px] flex items-center pt-1">
+                      {/* Bottom Area: CTA Action Button */}
+                      <div className="pt-2 flex-shrink-0">
                         <a
                           href={activeBanner.buttonLink || "#products-section"}
-                          className="inline-flex items-center gap-2.5 h-11 sm:h-12 px-6 sm:px-7 rounded-full bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-500/25 transition-all cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2.5 w-full h-10 sm:h-12 px-4 sm:px-6 rounded-full bg-gradient-to-r from-[#00B074] to-emerald-600 hover:from-[#009b66] hover:to-emerald-700 active:scale-95 text-white font-black text-[11px] sm:text-xs lg:text-sm shadow-md shadow-emerald-500/25 transition-all cursor-pointer whitespace-nowrap group"
                         >
-                          <ShoppingCart className="w-4 h-4 text-white" />
+                          <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform group-hover:-translate-x-0.5" />
                           <span>{activeBanner.buttonText || "همین حالا خرید کنید"}</span>
-                          <ArrowLeft className="w-4 h-4 text-white" />
+                          <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white transition-transform group-hover:-translate-x-1" />
                         </a>
                       </div>
+
                     </div>
 
-                    {/* Image Side (Left in RTL, 5 cols): Fixed dimensions frame */}
-                    <div className="col-span-5 h-full flex items-center justify-center">
-                      <div className="relative w-full h-[250px] rounded-2xl bg-slate-50/60 border border-slate-100/60 p-2 flex items-center justify-center overflow-hidden">
-                        <img
-                          src={activeBanner.imageUrl || "/banners/ad-vitamins.png"}
-                          alt={activeBanner.title}
-                          className="max-w-full max-h-full object-contain drop-shadow-xl select-none transition-all duration-300"
-                        />
+                    {/* Left Side (in RTL): Dedicated Full-Height Vertical Portrait Photo */}
+                    <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100/90 border border-slate-200/70 shadow-inner group flex items-center justify-center">
+                      
+                      {/* Portrait Visual: Covers entire portrait container without distortion */}
+                      <img
+                        src={activeBanner.imageUrl || "/banners/ad-vitamins.png"}
+                        alt={activeBanner.title}
+                        className="w-full h-full object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+
+                      {/* Floating Glassmorphic Trust Shield Badge on Portrait */}
+                      <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-10 inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-white/80 shadow-md text-slate-800">
+                        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#00B074] flex items-center justify-center text-white shadow-2xs">
+                          <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" />
+                        </div>
+                        <div className="text-right leading-tight">
+                          <span className="text-[9px] sm:text-[11px] font-black text-[#00B074] block">سلامت شما</span>
+                          <span className="text-[7px] sm:text-[9px] font-bold text-slate-600 block">{activeBanner.tagText || "اولویت ماست"}</span>
+                        </div>
                       </div>
+
+                      {/* Subtle Ambient Vignette at Bottom */}
+                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-slate-950/20 via-slate-950/5 to-transparent pointer-events-none" />
+
                     </div>
 
                   </div>
 
-                  {/* Bottom Pagination Dots (FIXED HEIGHT) */}
-                  <div className="flex items-center justify-center gap-2 h-6 flex-shrink-0">
+                  {/* Bottom Pagination Dots */}
+                  <div className="flex items-center justify-center gap-2 h-5 flex-shrink-0 mt-1">
                     {banners.map((b, idx) => (
                       <button
                         key={b.id || idx}
                         type="button"
                         onClick={() => setCurrentBannerIndex(idx)}
                         className={`transition-all duration-300 rounded-full cursor-pointer ${idx === currentBannerIndex
-                          ? "w-6 h-2 bg-[#00B074]"
+                          ? "w-7 h-2 bg-[#00B074]"
                           : "w-2 h-2 bg-slate-300 hover:bg-slate-400"
                           }`}
                         aria-label={`رفتن به اسلاید ${idx + 1}`}

@@ -11,7 +11,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   CheckCircle,
-  Star,
   Plus,
   Minus,
   X,
@@ -21,15 +20,12 @@ import {
   Award,
   Truck,
   Building2,
-  CreditCard,
   Copy,
   UploadCloud,
   Check,
   ShieldCheck,
   PhoneCall,
   HeartPulse,
-  PackageCheck,
-  Flame,
   LayoutGrid,
   Thermometer,
   Clock,
@@ -48,7 +44,6 @@ import {
   Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useCartStore } from "@/stores/cart-store";
 import { useAuthStore } from "@/stores/auth-store";
@@ -77,8 +72,9 @@ export function HomeClient({
   initialBankAccount = null,
 }: HomeClientProps) {
   const [products] = useState<FormattedProduct[]>(initialProducts);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [categories] = useState<CategoryItem[]>(initialCategories);
-  const [banners, setBanners] = useState<FormattedBanner[]>(
+  const [banners] = useState<FormattedBanner[]>(
     initialBanners && initialBanners.length > 0
       ? initialBanners
       : [
@@ -121,13 +117,12 @@ export function HomeClient({
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   // Header States & Wishlist
-  const [selectedLocation, setSelectedLocation] = useState("تهران");
+  const [, setSelectedLocation] = useState("تهران");
   const [isLocationOpen, setIsLocationOpen] = useState(false);
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Delivery Cities from Database (Currently only Tehran)
-  const [cities, setCities] = useState<any[]>([
+  const [cities, setCities] = useState([
     { id: "tehran", name: "تهران", province: "تهران", deliveryFee: 45000, estimatedHours: "۱ الی ۳ ساعت (اکسپرس)", isActive: true }
   ]);
   const [selectedCity, setSelectedCity] = useState("تهران");
@@ -148,10 +143,13 @@ export function HomeClient({
       })
       .catch(() => { });
 
-    try {
-      const saved = localStorage.getItem("az_wishlist");
-      if (saved) setWishlist(JSON.parse(saved));
-    } catch { }
+    const restore = requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem("az_wishlist");
+        if (saved) setWishlist(JSON.parse(saved));
+      } catch { }
+    });
+    return () => cancelAnimationFrame(restore);
   }, []);
 
   const toggleWishlist = (product: FormattedProduct, e?: React.MouseEvent) => {
@@ -181,8 +179,9 @@ export function HomeClient({
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [completedTotal, setCompletedTotal] = useState(0);
   const [completedOrderNumber, setCompletedOrderNumber] = useState<string | null>(null);
-  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [savedAddresses, setSavedAddresses] = useState<import("./profile-client").AddressRecord[]>([]);
 
   useEffect(() => {
     fetch("/api/user/addresses")
@@ -190,7 +189,7 @@ export function HomeClient({
       .then((d) => {
         if (d?.success && Array.isArray(d.addresses)) {
           setSavedAddresses(d.addresses);
-          const def = d.addresses.find((a: any) => a.isDefault) || d.addresses[0];
+          const def = d.addresses.find((a: { isDefault: boolean }) => a.isDefault) || d.addresses[0];
           if (def) {
             const parts = (def.fullName || "").split(" ");
             setFirstName(parts[0] || "");
@@ -230,15 +229,14 @@ export function HomeClient({
   const isStep3Valid = Boolean(uploadedReceiptUrl && !isUploadingReceipt);
 
   // Auth Store integration
-  const { user, login: authLogin, register: authRegister, logout: authLogout, checkAuth } = useAuthStore();
+  const { user, login: authLogin, register: authRegister, checkAuth } = useAuthStore();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [authPhone, setAuthPhone] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [authName, setAuthName] = useState("");
-  const [authEmail, setAuthEmail] = useState("");
+  const [authEmail] = useState("");
   const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
-  const loggedInUser = user ? `${user.firstName} ${user.lastName}` : null;
 
   const cartStore = useCartStore();
   const totalItems = cartStore.getTotalItems();
@@ -278,6 +276,8 @@ export function HomeClient({
   };
 
   const handleReceiptUpload = async (file: File) => {
+    setUploadedReceiptUrl(null);
+    if (receiptPreview) URL.revokeObjectURL(receiptPreview);
     const previewUrl = URL.createObjectURL(file);
     setReceiptPreview(previewUrl);
 
@@ -294,7 +294,7 @@ export function HomeClient({
         setUploadedReceiptUrl(data.url);
         toast.success("رسید واریزی با موفقیت بارگذاری شد!");
       } else {
-        toast.error("خطا در بارگذاری رسید. لطفاً مجدداً امتحان کنید.");
+        toast.error(data.error || "خطا در بارگذاری رسید. لطفاً مجدداً امتحان کنید.");
       }
     } catch {
       toast.error("خطا در ارتباط با سرور آپلود رسید.");
@@ -452,10 +452,14 @@ export function HomeClient({
       const data = await res.json();
       if (data.success) {
         setCompletedOrderNumber(data.orderNumber);
+        setCompletedTotal(data.total);
+        setUploadedReceiptUrl(null);
+        if (receiptPreview) URL.revokeObjectURL(receiptPreview);
+        setReceiptPreview(null);
         setCheckoutStep(4);
         cartStore.clearCart();
         toast.success(`سفارش #${data.orderNumber} با موفقیت ثبت شد!`, {
-          description: "فاکتور سفارش و فیش پیوست با موفقیت به تلگرام مدیریت ارسال گردید.",
+          description: "رسید پرداخت در انتظار بررسی است.",
         });
       } else {
         toast.error(data.error || "خطا در ثبت سفارش");
@@ -473,7 +477,7 @@ export function HomeClient({
       {/* ================= 1. HEADER (Doccure Luxury Reference Design) ================= */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20 gap-2 sm:gap-4">
+          <div className="flex items-center justify-between flex-wrap py-2 gap-y-2 md:flex-nowrap md:h-20 md:gap-4">
 
             {/* Left: Brand Logo & Persian Title + Location Selector */}
             <div className="flex items-center gap-3 sm:gap-6 shrink-0">
@@ -489,9 +493,9 @@ export function HomeClient({
                   />
                 </div>
                 <div className="flex items-center">
-                  <span className="text-lg sm:text-2xl font-black tracking-tight font-sans uppercase">
+                  <span className="text-sm sm:text-2xl font-black tracking-tight font-sans uppercase">
                     <span className="text-[#00B074]">AZ</span>{" "}
-                    <span className="text-slate-900">DRUG STORE</span>
+                    <span className="hidden min-[380px]:inline text-slate-900">DRUG STORE</span>
                   </span>
                 </div>
               </Link>
@@ -553,7 +557,7 @@ export function HomeClient({
             </div>
 
             {/* Center: Search Bar with Store Icon + Category Dropdown + Input + Green Circular Search Button */}
-            <div className="flex-1 max-w-2xl mx-1 sm:mx-4">
+            <div className="order-last basis-full min-w-0 md:order-none md:flex-1 md:max-w-2xl md:mx-4">
               <div className="relative flex items-center bg-white border border-slate-200 hover:border-slate-300 focus-within:border-[#00B074] focus-within:ring-4 focus-within:ring-emerald-500/10 rounded-full h-11 sm:h-12 px-2 sm:px-2.5 shadow-xs transition-all">
 
                 {/* Store outline icon */}
@@ -618,7 +622,7 @@ export function HomeClient({
                   placeholder="جستجوی نام دارو، مکمل، برند یا ویتامین..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="flex-1 bg-transparent border-none outline-none px-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 font-medium min-w-0"
+                  className="min-w-0 flex-1 bg-transparent border-none outline-none px-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 font-medium min-w-0"
                 />
 
                 {/* Emerald Circular Search Button matching Hero CTA */}
@@ -803,7 +807,7 @@ export function HomeClient({
                     <div className="relative w-full h-full rounded-[22px] sm:rounded-[26px] overflow-hidden bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100/90 border border-slate-200/70 shadow-inner group flex items-center justify-center">
                       
                       {/* Portrait Visual: Covers entire portrait container without distortion */}
-                      <img
+                      <Image fill unoptimized
                         src={activeBanner.imageUrl || "/banners/ad-vitamins.png"}
                         alt={activeBanner.title}
                         className="w-full h-full object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105"
@@ -1710,7 +1714,7 @@ export function HomeClient({
                     <div className="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:bg-white transition-colors cursor-pointer relative bg-white">
                       <input
                         type="file"
-                        accept="image/*,.pdf"
+                        accept="image/jpeg,image/png,image/webp"
                         onChange={(e) => {
                           if (e.target.files && e.target.files[0]) {
                             handleReceiptUpload(e.target.files[0]);
@@ -1798,7 +1802,7 @@ export function HomeClient({
                   <div className="space-y-1">
                     <h3 className="text-lg font-bold text-slate-900">سفارش شما با موفقیت ثبت گردید!</h3>
                     <p className="text-xs text-slate-500">
-                      مشخصات سفارش، لیست داروها و فیش واریزی به ربات تلگرام ارسال شد.
+                      سفارش ثبت شد و رسید پرداخت در انتظار بررسی است.
                     </p>
                   </div>
 
@@ -1806,7 +1810,7 @@ export function HomeClient({
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-right">
                     <div className="flex items-center justify-between text-xs border-b border-slate-200/80 pb-2">
                       <span className="text-slate-500">کد رهگیری فاکتور:</span>
-                      <span className="font-mono font-bold text-slate-900 text-sm">
+                      <span className="font-mono font-bold text-slate-900 text-sm break-all max-w-[65%]">
                         #{completedOrderNumber}
                       </span>
                     </div>
@@ -1819,15 +1823,15 @@ export function HomeClient({
                       <span className="font-mono text-slate-800">{customerPhone}</span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500">مبلغ پرداخت‌شده:</span>
+                      <span className="text-slate-500">مبلغ سفارش:</span>
                       <span className="font-bold text-emerald-700 font-mono">
-                        {formatToman(totalToman)}
+                        {formatToman(completedTotal)}
                       </span>
                     </div>
                   </div>
 
                   <p className="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto">
-                    بسته دارویی شما آماده شده و با پیک اکسپرس به آدرس ثبت‌شده ارسال خواهد شد.
+                    پس از تأیید پرداخت، وضعیت سفارش به‌روزرسانی می‌شود.
                   </p>
                 </div>
 

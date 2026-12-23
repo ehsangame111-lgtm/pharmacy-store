@@ -14,7 +14,7 @@ export async function GET() {
 
     if (error) throw error;
     return NextResponse.json({ success: true, banners: banners || [] });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error fetching storefront banners:", error);
     return NextResponse.json(
       { success: false, error: "خطا در دریافت بنرهای تبلیغاتی" },

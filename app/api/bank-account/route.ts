@@ -27,7 +27,7 @@ export async function GET() {
     }
 
     return NextResponse.json({ success: true, bankAccount });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json({
       success: true,
       bankAccount: {

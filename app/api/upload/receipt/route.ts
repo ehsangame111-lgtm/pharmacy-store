@@ -1,40 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
-import { uploadToR2 } from "@/lib/r2";
+import { NextResponse } from "next/server";
+import { receiptProof, uploadPrivate } from "@/lib/private-media";
 
-export const dynamic = "force-dynamic";
-
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
-    const formData = await request.formData();
-    const file = formData.get("file") as File | null;
-
-    if (!file) {
-      return NextResponse.json(
-        { success: false, error: "فایلی برای آپلود انتخاب نشده است." },
-        { status: 400 }
-      );
-    }
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
-    const ext = file.name.split(".").pop() || "jpg";
-    const uniqueKey = `receipts/${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-
-    const r2Result = await uploadToR2(buffer, uniqueKey, file.type || "image/jpeg");
-    const mediaUrl = `/api/media/${uniqueKey}`;
-
-    return NextResponse.json({
-      success: true,
-      url: mediaUrl,
-      r2Url: r2Result.url,
-      key: r2Result.key,
+    const url = await uploadPrivate((await request.formData()).get("file"), "receipts");
+    if (!url) return NextResponse.json({ success: false, error: "تصویر JPG، PNG یا WebP تا ۵ مگابایت انتخاب کنید." }, { status: 400 });
+    const response = NextResponse.json({ success: true, url });
+    response.cookies.set("az_receipt", receiptProof(url), {
+      httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: 3600,
     });
-  } catch (error: any) {
-    console.error("Receipt upload to R2 failed:", error);
-    return NextResponse.json(
-      { success: false, error: "خطا در آپلود فیش واریزی در فضای ابری" },
-      { status: 500 }
-    );
+    return response;
+  } catch {
+    return NextResponse.json({ success: false, error: "بارگذاری رسید انجام نشد." }, { status: 500 });
   }
 }

@@ -36,7 +36,7 @@ export async function GET() {
       success: true,
       addresses: addresses || [],
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Addresses GET error:", error);
     return NextResponse.json(
       { success: false, error: "خطای ناشناخته سرور." },
@@ -136,10 +136,10 @@ export async function POST(request: NextRequest) {
       message: "آدرس تحویل در تهران با موفقیت ذخیره شد.",
       address: newAddress,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Address POST error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "خطا در برقراری ارتباط." },
+      { success: false, error: "خطا در برقراری ارتباط." },
       { status: 500 }
     );
   }
@@ -175,7 +175,7 @@ export async function PUT(request: NextRequest) {
         .eq("userId", sessionUser.id);
     }
 
-    const updates: any = {};
+    const updates: Record<string, unknown> = {};
     if (isDefault !== undefined) updates.isDefault = Boolean(isDefault);
     if (fullName) updates.fullName = String(fullName).trim();
     if (phone) updates.phone = String(phone).trim();
@@ -202,7 +202,7 @@ export async function PUT(request: NextRequest) {
       message: "آدرس با موفقیت به‌روزرسانی شد.",
       address: updated,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Address PUT error:", error);
     return NextResponse.json(
       { success: false, error: "خطا در ویرایش آدرس." },
@@ -251,7 +251,7 @@ export async function DELETE(request: NextRequest) {
       success: true,
       message: "آدرس مورد نظر با موفقیت حذف گردید.",
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Address DELETE error:", error);
     return NextResponse.json(
       { success: false, error: "خطا در حذف آدرس." },

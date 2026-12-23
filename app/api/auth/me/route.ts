@@ -14,7 +14,7 @@ export async function GET() {
       success: true,
       user,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Auth me check error:", error);
     return NextResponse.json({ success: true, user: null });
   }

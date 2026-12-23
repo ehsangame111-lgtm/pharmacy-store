@@ -8,9 +8,7 @@ import {
   ShoppingCart,
   User,
   Heart,
-  Menu,
   X,
-  Store,
   ChevronDown,
   LayoutGrid,
   Pill,
@@ -18,13 +16,11 @@ import {
   Activity,
   Droplets,
   ShieldCheck,
-  Star,
   ArrowLeft,
   ArrowRight,
   Filter,
   Check,
   Trash2,
-  PhoneCall,
   MapPin,
   Eye
 } from "lucide-react";
@@ -37,7 +33,7 @@ import { toast } from "sonner";
 interface CategoryClientProps {
   slug: string;
   initialProducts: FormattedProduct[];
-  categories: any[];
+  categories: import("@/services/product-service").CategoryItem[];
 }
 
 export function CategoryClient({ slug, initialProducts, categories }: CategoryClientProps) {
@@ -49,13 +45,12 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
   // Drawers
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Wishlist
   const [wishlist, setWishlist] = useState<FormattedProduct[]>([]);
 
   // Cities
-  const [cities, setCities] = useState<any[]>([
+  const [cities, setCities] = useState([
     { id: "tehran", name: "تهران", province: "تهران", deliveryFee: 45000, estimatedHours: "۱ الی ۳ ساعت (اکسپرس)", isActive: true }
   ]);
   const [selectedCity, setSelectedCity] = useState("تهران");
@@ -75,10 +70,13 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
       })
       .catch(() => {});
 
-    try {
-      const saved = localStorage.getItem("az_wishlist");
-      if (saved) setWishlist(JSON.parse(saved));
-    } catch {}
+    const restore = requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem("az_wishlist");
+        if (saved) setWishlist(JSON.parse(saved));
+      } catch {}
+    });
+    return () => cancelAnimationFrame(restore);
   }, []);
 
   const toggleWishlist = (product: FormattedProduct, e?: React.MouseEvent) => {
@@ -372,7 +370,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
             <span className="text-slate-400">مرتب‌سازی:</span>
             <select
               value={sortBy}
-              onChange={(e: any) => setSortBy(e.target.value)}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:outline-none focus:border-[#00B074] cursor-pointer"
             >
               <option value="newest">جدیدترین محصولات</option>

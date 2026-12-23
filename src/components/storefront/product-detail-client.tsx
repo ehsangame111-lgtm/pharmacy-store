@@ -1,4 +1,5 @@
 "use client";
+import { useMounted } from "./use-mounted";
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
@@ -14,26 +15,19 @@ import {
   Minus,
   Plus,
   ArrowLeft,
-  ArrowRight,
   Clock,
   Sparkles,
-  Package,
   ThermometerSnowflake,
   AlertCircle,
   X,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   CheckCircle2,
-  Lock,
   UploadCloud,
   FileText,
   BadgePercent,
   CheckSquare,
-  ChevronDown,
   MapPin,
   Pill,
-  Menu,
   Eye,
   User,
   Phone,
@@ -42,28 +36,25 @@ import {
 import { FormattedProduct, CategoryItem, BankAccountInfo } from "@/services/product-service";
 import { useCartStore } from "@/stores/cart-store";
 import { formatToman } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 interface ProductDetailClientProps {
   product: FormattedProduct;
   relatedProducts: FormattedProduct[];
-  categories?: any[];
+  categories?: CategoryItem[];
   bankAccount?: BankAccountInfo | null;
 }
 
 export function ProductDetailClient({
   product,
   relatedProducts,
-  categories = [],
   bankAccount = null,
 }: ProductDetailClientProps) {
   const cartStore = useCartStore();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<"desc" | "usage" | "specs" | "warnings">("desc");
-  const [isCopied, setIsCopied] = useState(false);
 
   // Cart & Checkout Drawer States
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -84,17 +75,16 @@ export function ProductDetailClient({
 
   // Wishlist state
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [savedAddresses, setSavedAddresses] = useState<import("./profile-client").AddressRecord[]>([]);
 
   useEffect(() => {
-    setMounted(true);
     // Fetch saved user addresses from profile
     fetch("/api/user/addresses")
       .then((r) => r.json())
       .then((d) => {
         if (d?.success && Array.isArray(d.addresses)) {
           setSavedAddresses(d.addresses);
-          const def = d.addresses.find((a: any) => a.isDefault) || d.addresses[0];
+          const def = d.addresses.find((a: { isDefault: boolean }) => a.isDefault) || d.addresses[0];
           if (def) {
             const parts = (def.fullName || "").split(" ");
             setCustomerFirstName(parts[0] || "");
@@ -107,23 +97,26 @@ export function ProductDetailClient({
       .catch(() => {});
 
     // Check if item is in wishlist
-    try {
-      const saved = localStorage.getItem("az_pharmacy_wishlist");
-      if (saved) {
-        const list = JSON.parse(saved);
-        setIsWishlisted(list.some((item: any) => item.id === product.id));
+    const restore = requestAnimationFrame(() => {
+      try {
+        const saved = localStorage.getItem("az_wishlist");
+        if (saved) {
+          const list = JSON.parse(saved);
+          setIsWishlisted(list.some((item: FormattedProduct) => item.id === product.id));
+        }
+      } catch {
+        // ignore
       }
-    } catch (e) {
-      // ignore
-    }
+    });
+    return () => cancelAnimationFrame(restore);
   }, [product.id]);
 
   const toggleWishlist = () => {
     try {
-      const saved = localStorage.getItem("az_pharmacy_wishlist");
+      const saved = localStorage.getItem("az_wishlist");
       let list = saved ? JSON.parse(saved) : [];
       if (isWishlisted) {
-        list = list.filter((item: any) => item.id !== product.id);
+        list = list.filter((item: FormattedProduct) => item.id !== product.id);
         setIsWishlisted(false);
         toast.info("محصول از لیست علاقه‌مندی‌ها حذف شد");
       } else {
@@ -131,8 +124,8 @@ export function ProductDetailClient({
         setIsWishlisted(true);
         toast.success("محصول به لیست علاقه‌مندی‌ها افزوده شد");
       }
-      localStorage.setItem("az_pharmacy_wishlist", JSON.stringify(list));
-    } catch (e) {
+      localStorage.setItem("az_wishlist", JSON.stringify(list));
+    } catch {
       toast.error("خطا در ذخیره علاقه‌مندی‌ها");
     }
   };
@@ -145,14 +138,12 @@ export function ProductDetailClient({
           text: `مشاهده دارو و خرید آنلاین از داروخانه AZ Drug Store: ${product.name}`,
           url: window.location.href,
         });
-      } catch (err) {
+      } catch {
         // user cancelled
       }
     } else if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);
-      setIsCopied(true);
       toast.success("لینک محصول کپی شد!");
-      setTimeout(() => setIsCopied(false), 2500);
     }
   };
 
@@ -218,12 +209,13 @@ export function ProductDetailClient({
   const handleReceiptFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files[0]) return;
     const file = e.target.files[0];
+    setUploadedReceiptUrl("");
     setReceiptFile(file);
     setIsUploadingReceipt(true);
 
     try {
       const formData = new FormData();
-      formData.append("receipt", file);
+      formData.append("file", file);
 
       const res = await fetch("/api/upload/receipt", {
         method: "POST",
@@ -237,7 +229,7 @@ export function ProductDetailClient({
       } else {
         toast.error(data.error || "خطا در آپلود فیش بانکی");
       }
-    } catch (err) {
+    } catch {
       toast.error("خطا در ارسال تصویر فیش به سرور");
     } finally {
       setIsUploadingReceipt(false);
@@ -255,10 +247,10 @@ export function ProductDetailClient({
     try {
       const orderPayload = {
         customerName: `${customerFirstName.trim()} ${customerLastName.trim()}`,
-        customerPhone: customerPhone.trim(),
-        customerEmail: customerEmail.trim() || undefined,
-        shippingAddress: deliveryAddress.trim(),
-        totalAmount: cartStore.getTotalPriceToman(),
+        phone: customerPhone.trim(),
+        email: customerEmail.trim() || undefined,
+        address: deliveryAddress.trim(),
+        total: cartStore.getTotalPriceToman(),
         receiptUrl: uploadedReceiptUrl,
         items: cartStore.items.map((i) => ({
           productId: i.productId,
@@ -284,7 +276,7 @@ export function ProductDetailClient({
       } else {
         toast.error(data.error || "خطا در ثبت نهایی سفارش");
       }
-    } catch (err) {
+    } catch {
       toast.error("خطای ارتباط با سرور در هنگام ثبت سفارش");
     } finally {
       setIsSubmittingOrder(false);
@@ -1226,7 +1218,7 @@ export function ProductDetailClient({
                       <div className="border-2 border-dashed border-slate-300 hover:border-[#00B074] rounded-2xl p-5 text-center cursor-pointer relative bg-slate-50 transition-colors">
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg,image/png,image/webp"
                           onChange={handleReceiptFileChange}
                           className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                         />

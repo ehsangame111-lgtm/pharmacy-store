@@ -10,7 +10,7 @@ export async function POST() {
       success: true,
       message: "خروج از حساب کاربری با موفقیت انجام شد.",
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Logout API error:", error);
     return NextResponse.json(
       { success: false, error: "خطا در خروج از حساب کاربری." },

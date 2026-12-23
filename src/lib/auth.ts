@@ -148,7 +148,7 @@ export async function getSessionUser(): Promise<AuthUser | null> {
       return null;
     }
 
-    const u: any = session.user;
+    const u = session.user as unknown as AuthUser;
     if (!u.isActive) return null;
 
     return {

@@ -17,7 +17,7 @@ export async function PUT(request: NextRequest) {
     const body = await request.json();
     const { firstName, lastName, phone, currentPassword, newPassword } = body;
 
-    const updates: any = {
+    const updates: Record<string, unknown> = {
       updatedAt: new Date().toISOString(),
     };
 
@@ -84,10 +84,10 @@ export async function PUT(request: NextRequest) {
       message: "مشخصات حساب کاربری با موفقیت به‌روزرسانی شد.",
       user: updatedUser,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Profile API error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "خطا در ویرایش اطلاعات پروفایل." },
+      { success: false, error: "خطا در ویرایش اطلاعات پروفایل." },
       { status: 500 }
     );
   }

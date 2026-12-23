@@ -41,7 +41,7 @@ interface AuthStore {
 
 export const useAuthStore = create<AuthStore>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       user: null,
       isLoading: false,
       initialized: false,
@@ -87,9 +87,9 @@ export const useAuthStore = create<AuthStore>()(
 
           set({ user: data.user, isLoading: false, initialized: true });
           return { success: true };
-        } catch (err: any) {
+        } catch {
           set({ isLoading: false });
-          return { success: false, error: err.message || "خطای برقراری ارتباط با سرور." };
+          return { success: false, error: "خطای برقراری ارتباط با سرور." };
         }
       },
 
@@ -110,9 +110,9 @@ export const useAuthStore = create<AuthStore>()(
 
           set({ user: data.user, isLoading: false, initialized: true });
           return { success: true };
-        } catch (err: any) {
+        } catch {
           set({ isLoading: false });
-          return { success: false, error: err.message || "خطای برقراری ارتباط با سرور." };
+          return { success: false, error: "خطای برقراری ارتباط با سرور." };
         }
       },
 
@@ -144,9 +144,9 @@ export const useAuthStore = create<AuthStore>()(
 
           set({ user: data.user, isLoading: false });
           return { success: true, user: data.user };
-        } catch (err: any) {
+        } catch {
           set({ isLoading: false });
-          return { success: false, error: err.message || "خطا در برقراری ارتباط." };
+          return { success: false, error: "خطا در برقراری ارتباط." };
         }
       },
     }),

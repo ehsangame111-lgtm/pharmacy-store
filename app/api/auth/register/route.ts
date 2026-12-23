@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check phone if provided
-    let cleanPhone = phone ? String(phone).trim() : null;
+    const cleanPhone = phone ? String(phone).trim() : null;
     if (cleanPhone) {
       const { data: existingPhone } = await supabaseAdmin
         .from("User")
@@ -105,10 +105,10 @@ export async function POST(request: NextRequest) {
       message: "حساب کاربری شما با موفقیت ایجاد شد.",
       user: newUser,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Register API error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "خطا در ایجاد حساب کاربری." },
+      { success: false, error: "خطا در ایجاد حساب کاربری." },
       { status: 500 }
     );
   }

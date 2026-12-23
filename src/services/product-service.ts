@@ -1,3 +1,4 @@
+import { toman } from "@/lib/pricing";
 import { supabaseAdmin } from "@/lib/supabase";
 
 export interface FormattedProduct {
@@ -34,9 +35,19 @@ function formatImageUrl(imgUrl?: string | null): string {
   return imgUrl;
 }
 
-export function formatProductRow(p: any): FormattedProduct {
-  const activeBatch = p.inventory?.[0];
-  let expiryYearMonth = "۱۴۰۷/۰۸";
+type CatalogRow = Pick<FormattedProduct, "id" | "name" | "slug" | "sku" | "description" | "dosageInstructions" | "sideEffects" | "storageConditions" | "categoryId"> & {
+  price: number | string; discountPrice?: number | string | null;
+  isFeatured?: boolean; requiresPrescription?: boolean; imageUrl?: string;
+  images?: { imageUrl: string }[];
+  inventory?: { expiryDate: string; batchNumber: string; quantity: number }[];
+  category?: { name: string } | null; brand?: { name: string } | null;
+};
+export function formatProductRow(p: CatalogRow): FormattedProduct {
+  const batches = (p.inventory ?? []).filter(b => b.quantity > 0 && Date.parse(b.expiryDate) > Date.now())
+    .sort((a,b) => Date.parse(a.expiryDate) - Date.parse(b.expiryDate));
+  const activeBatch = batches[0];
+  const stock = batches.reduce((sum,b) => sum + b.quantity, 0);
+  let expiryYearMonth = "—";
   if (activeBatch?.expiryDate) {
     const d = new Date(activeBatch.expiryDate);
     expiryYearMonth = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -50,17 +61,12 @@ export function formatProductRow(p: any): FormattedProduct {
   }
 
   // Convert prices to standard Iranian Toman (e.g. 485,000 Toman)
-  const rawPrice = Number(p.price);
-  const priceInToman = rawPrice < 10000 ? rawPrice * 1000 : rawPrice;
-  const discountInToman = p.discountPrice
-    ? Number(p.discountPrice) < 10000
-      ? Number(p.discountPrice) * 1000
-      : Number(p.discountPrice)
-    : null;
+  const priceInToman = toman(Number(p.price));
+  const discountInToman = p.discountPrice == null ? null : toman(Number(p.discountPrice));
 
   const rawImages: string[] = [];
   if (Array.isArray(p.images) && p.images.length > 0) {
-    p.images.forEach((im: any) => {
+    p.images.forEach((im) => {
       if (im?.imageUrl) rawImages.push(formatImageUrl(im.imageUrl));
     });
   }
@@ -83,9 +89,9 @@ export function formatProductRow(p: any): FormattedProduct {
     category: p.category?.name || "مکمل‌های تخصصی",
     brand: p.brand?.name ?? "تخصصی دارویی",
     badge,
-    inStock: (activeBatch?.quantity ?? 10) > 0,
-    stock: activeBatch?.quantity ?? 10,
-    batchNumber: activeBatch?.batchNumber ?? "AZ-BTH-2026",
+    inStock: stock > 0,
+    stock,
+    batchNumber: activeBatch?.batchNumber ?? "—",
     expiry: expiryYearMonth,
     imageUrl: primaryImg,
     images: rawImages.length > 0 ? rawImages : [primaryImg],
@@ -139,14 +145,14 @@ export async function getProductByIdOrSlug(idOrSlug: string): Promise<FormattedP
       query = query.eq("slug", idOrSlug);
     }
 
-    const { data: product, error } = await query.maybeSingle();
+    const { data: product, error } = await query.eq("status", "PUBLISHED").maybeSingle();
 
     if (error || !product) {
       // Fallback: try alternate field
       const fallbackQuery = isUuid
         ? supabaseAdmin.from("Product").select(`*, category:Category(id, name, slug), brand:Brand(name), images:ProductImage(imageUrl, isPrimary, sortOrder), inventory:Inventory(batchNumber, quantity, expiryDate)`).eq("slug", idOrSlug)
         : supabaseAdmin.from("Product").select(`*, category:Category(id, name, slug), brand:Brand(name), images:ProductImage(imageUrl, isPrimary, sortOrder), inventory:Inventory(batchNumber, quantity, expiryDate)`).eq("id", idOrSlug);
-      const { data: fbData } = await fallbackQuery.maybeSingle();
+      const { data: fbData } = await fallbackQuery.eq("status", "PUBLISHED").maybeSingle();
       if (fbData) return formatProductRow(fbData);
       return null;
     }
@@ -247,7 +253,7 @@ export async function getPharmacyLiveStats() {
     ]);
 
     const totalInventoryQuantity = (inv || []).reduce(
-      (acc: number, cur: any) => acc + (cur.quantity || 0),
+      (acc: number, cur: { quantity: number }) => acc + (cur.quantity || 0),
       0
     );
 
@@ -309,7 +315,7 @@ export async function getBanners(): Promise<FormattedBanner[]> {
       ];
     }
 
-    return banners.map((b: any) => {
+    return banners.map((b) => {
       let img = b.imageUrl;
       if (img && img.includes("pub-az-drug-store.r2.dev/")) {
         const key = img.split("pub-az-drug-store.r2.dev/")[1];

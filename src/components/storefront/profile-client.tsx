@@ -1,24 +1,20 @@
 "use client";
+import { useMounted } from "./use-mounted";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   User,
   Package,
-  FileText,
   MapPin,
-  Lock,
   LogOut,
   ChevronLeft,
-  ChevronRight,
   ShieldCheck,
   CheckCircle2,
   Clock,
   Truck,
   AlertCircle,
-  Pill,
   ShoppingBag,
   ExternalLink,
   Save,
@@ -33,14 +29,12 @@ import {
   RefreshCw,
   Plus,
   Trash2,
-  Building,
-  Navigation,
   X,
   Compass,
 } from "lucide-react";
-import { useAuthStore, AuthUser } from "@/stores/auth-store";
+import { useAuthStore } from "@/stores/auth-store";
 import { formatToman } from "@/lib/utils";
-import { TEHRAN_DISTRICTS, TehranDistrict } from "@/data/tehran-districts";
+import { TEHRAN_DISTRICTS } from "@/data/tehran-districts";
 import { toast } from "sonner";
 
 interface OrderItem {
@@ -52,7 +46,7 @@ interface OrderItem {
     id: string;
     name: string;
     slug: string;
-    imageUrl?: any[];
+    imageUrl?: { imageUrl: string; isPrimary: boolean }[];
   };
 }
 
@@ -91,7 +85,7 @@ export interface AddressRecord {
 export function ProfileClient() {
   const router = useRouter();
   const { user, checkAuth, logout, updateProfile } = useAuthStore();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   const [activeTab, setActiveTab] = useState<"orders" | "addresses" | "profile" | "security">("orders");
 
   // Orders State
@@ -132,26 +126,6 @@ export function ProfileClient() {
   const [showNewPass, setShowNewPass] = useState(false);
   const [isChangingPass, setIsChangingPass] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-    checkAuth().then((currentUser) => {
-      if (!currentUser) {
-        router.push("/login?callbackUrl=/profile");
-      } else {
-        setEditFirstName(currentUser.firstName || "");
-        setEditLastName(currentUser.lastName || "");
-        setEditPhone(currentUser.phone || "");
-
-        // Set default receiver name & phone in address form
-        setAddrFullName(`${currentUser.firstName || ""} ${currentUser.lastName || ""}`.trim());
-        setAddrPhone(currentUser.phone || "");
-
-        fetchOrders();
-        fetchAddresses();
-      }
-    });
-  }, [checkAuth, router]);
-
   const fetchOrders = async () => {
     setIsLoadingOrders(true);
     try {
@@ -187,6 +161,25 @@ export function ProfileClient() {
       setIsLoadingAddresses(false);
     }
   };
+
+  useEffect(() => {
+    checkAuth().then((currentUser) => {
+      if (!currentUser) {
+        router.push("/login?callbackUrl=/profile");
+      } else {
+        setEditFirstName(currentUser.firstName || "");
+        setEditLastName(currentUser.lastName || "");
+        setEditPhone(currentUser.phone || "");
+
+        // Set default receiver name & phone in address form
+        setAddrFullName(`${currentUser.firstName || ""} ${currentUser.lastName || ""}`.trim());
+        setAddrPhone(currentUser.phone || "");
+
+        fetchOrders();
+        fetchAddresses();
+      }
+    });
+  }, [checkAuth, router]);
 
   const currentDistrict = TEHRAN_DISTRICTS.find((d) => d.id === selectedDistrictId);
   const activeNeighborhood = customNeighborhood.trim() || selectedNeighborhood;
@@ -257,9 +250,9 @@ export function ProfileClient() {
       } else {
         toast.error(data?.error || "خطا در ثبت آدرس.");
       }
-    } catch (err: any) {
+    } catch {
       setIsSubmittingAddress(false);
-      toast.error(err.message || "خطا در ارتباط با سرور.");
+      toast.error("خطا در ارتباط با سرور.");
     }
   };
 
@@ -277,7 +270,7 @@ export function ProfileClient() {
       } else {
         toast.error(data?.error || "خطا در تنظیم آدرس پیش‌فرض.");
       }
-    } catch (err) {
+    } catch {
       toast.error("خطا در برقراری ارتباط.");
     }
   };
@@ -296,7 +289,7 @@ export function ProfileClient() {
       } else {
         toast.error(data?.error || "خطا در حذف آدرس.");
       }
-    } catch (err) {
+    } catch {
       toast.error("خطا در برقراری ارتباط.");
     }
   };

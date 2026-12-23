@@ -61,7 +61,7 @@ export async function GET() {
       success: true,
       orders: orders || [],
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("User orders API error:", error);
     return NextResponse.json(
       { success: false, error: "خطای ناشناخته در ارتباط با سرور." },

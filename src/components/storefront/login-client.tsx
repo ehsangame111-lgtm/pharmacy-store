@@ -1,4 +1,5 @@
 "use client";
+import { useMounted } from "./use-mounted";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -7,7 +8,6 @@ import {
   Lock,
   Mail,
   Phone,
-  User,
   Eye,
   EyeOff,
   ArrowLeft,
@@ -15,9 +15,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Pill,
-  Sparkles,
   ArrowRight,
-  HeartPulse,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
@@ -25,10 +23,11 @@ import { toast } from "sonner";
 export function LoginClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/profile";
+  const target = searchParams.get("callbackUrl");
+  const callbackUrl = target && /^\/(?![\/\\])[^\s]*$/.test(target) ? target : "/profile";
 
   const { user, login, register, checkAuth, isLoading } = useAuthStore();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
 
   // Mode: "login" | "register"
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -50,7 +49,6 @@ export function LoginClient() {
   const [regError, setRegError] = useState("");
 
   useEffect(() => {
-    setMounted(true);
     checkAuth();
   }, [checkAuth]);
 

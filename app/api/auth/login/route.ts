@@ -29,7 +29,9 @@ export async function POST(request: NextRequest) {
     } else {
       // Clean phone numbers by removing spaces and dashes
       const phoneDigits = cleanInput.replace(/[^0-9+]/g, "");
-      query = query.or(`phone.eq.${phoneDigits},phone.eq.${cleanInput}`);
+      query = /^[+0-9۰-۹٠-٩ ()-]+$/.test(cleanInput) && phoneDigits
+        ? query.or(`phone.eq.${phoneDigits},phone.eq.${cleanInput}`)
+        : query.eq("phone", cleanInput);
     }
 
     const { data: user, error } = await query.maybeSingle();
@@ -72,10 +74,10 @@ export async function POST(request: NextRequest) {
         role: user.role,
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Login API error:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "خطا در برقراری ارتباط با سامانه ورود." },
+      { success: false, error: "خطا در برقراری ارتباط با سامانه ورود." },
       { status: 500 }
     );
   }

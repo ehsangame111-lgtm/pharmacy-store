@@ -13,7 +13,7 @@ export async function GET() {
 
     if (error) throw error;
     return NextResponse.json({ success: true, cities: cities || [] });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error fetching cities in storefront:", error);
     return NextResponse.json(
       { success: false, error: "خطا در دریافت لیست شهرها" },

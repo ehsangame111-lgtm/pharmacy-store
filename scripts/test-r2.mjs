@@ -11,8 +11,8 @@ const client = new S3Client({
 
 async function main() {
   try {
-    const res = await client.send(new ListObjectsV2Command({ Bucket: "az-drug-store", MaxKeys: 5 }));
-    console.log("✅ Cloudflare R2 Connection Successful! Bucket: az-drug-store");
+    const res = await client.send(new ListObjectsV2Command({ Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME, MaxKeys: 5 }));
+    console.log("✅ Cloudflare R2 Connection Successful!");
     console.log("Bucket contents:", res.Contents ? res.Contents.length : 0, "objects");
   } catch (e) {
     console.error("❌ Cloudflare R2 error:", e.message);

@@ -28,9 +28,9 @@ export interface FormattedProduct {
 
 function formatImageUrl(imgUrl?: string | null): string {
   if (!imgUrl) return "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80";
-  if (imgUrl.includes("pub-az-drug-store.r2.dev/")) {
-    const key = imgUrl.split("pub-az-drug-store.r2.dev/")[1];
-    return `/api/media/${key}`;
+  const base = process.env.CLOUDFLARE_R2_PUBLIC_URL?.replace(/\/+$/, "");
+  if (base && imgUrl.startsWith(base + "/")) {
+    return "/api/media/" + imgUrl.slice(base.length + 1);
   }
   return imgUrl;
 }
@@ -316,11 +316,7 @@ export async function getBanners(): Promise<FormattedBanner[]> {
     }
 
     return banners.map((b) => {
-      let img = b.imageUrl;
-      if (img && img.includes("pub-az-drug-store.r2.dev/")) {
-        const key = img.split("pub-az-drug-store.r2.dev/")[1];
-        img = `/api/media/${key}`;
-      }
+      const img = b.imageUrl ? formatImageUrl(b.imageUrl) : b.imageUrl;
       return {
         id: b.id,
         title: b.title,

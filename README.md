@@ -19,7 +19,7 @@ npm install
 npx prisma generate
 npm run dev
 ```
-سایت روی پورت `http://localhost:3000` اجرا خواهد شد.
+سایت روی پورت `http://127.0.0.1:3000` اجرا خواهد شد.
 
 ## بیلد نهایی و دیپلوی:
 ```bash

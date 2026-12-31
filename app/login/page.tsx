@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const locale = getLocale((await cookies()).get("az_lang")?.value);
   return {
+    robots: { index: false, follow: false },
     title: translate(locale, "ورود یا عضویت | داروخانه آنلاین تخصصی AZ"),
     description: translate(locale, "ورود و ثبت‌نام در سامانه رسمی دارویی و بهداشتی AZ Drug Store"),
   };

@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const locale = getLocale((await cookies()).get("az_lang")?.value);
   return {
+    robots: { index: false, follow: false },
     title: translate(locale, "حساب کاربری و پیگیری سفارش‌ها | داروخانه آنلاین تخصصی AZ"),
     description: translate(locale, "مشاهده سوابق خرید، وضعیت تحویل سفارش‌ها و ویرایش اطلاعات کاربری"),
   };

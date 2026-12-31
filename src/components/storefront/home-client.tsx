@@ -496,10 +496,10 @@ export function HomeClient({
                   />
                 </div>
                 <div className="flex items-center">
-                  <span className="text-sm sm:text-2xl font-black tracking-tight font-sans uppercase">
+                  <h1 dir="ltr" className="text-sm sm:text-2xl font-black tracking-tight font-sans uppercase">
                     <span className="text-[#00B074]">AZ</span>{" "}
-                    <span className="hidden min-[380px]:inline text-slate-900">DRUG STORE</span>
-                  </span>
+                    <span className="max-[379px]:sr-only text-slate-900">Drug Store</span>
+                  </h1>
                 </div>
               </Link>
 

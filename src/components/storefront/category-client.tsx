@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductSearch } from "./product-search";
 import { matchesCatalogSearch } from "./translate";
 import { useLanguage } from "./language";
 import React, { useState, useEffect } from "react";
@@ -175,7 +176,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
       
       {/* 1. HEADER */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-xs transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
           
           {/* Logo & Delivery City */}
           <div className="flex items-center gap-4 sm:gap-6 shrink-0">
@@ -225,21 +226,10 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
           </div>
 
           {/* Search Bar */}
-          <div className="flex-1 max-w-xl mx-2 hidden sm:block">
+          <div className="order-last basis-full sm:order-none sm:flex-1 sm:max-w-xl">
             <div className="relative flex items-center bg-slate-50 border border-slate-200 rounded-full h-11 px-3">
-              <Search className="w-4 h-4 text-slate-400 ml-2" />
-              <input
-                type="text"
-                placeholder={t("جستجو در این دسته‌بندی...")}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-xs text-slate-800 focus:outline-none"
-              />
-              {searchQuery && (
-                <button onClick={() => setSearchQuery("")} className="text-slate-400 hover:text-slate-600">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+              <ProductSearch query={searchQuery} onChange={setSearchQuery} results={sortedProducts}
+                placeholder={t("جستجو در این دسته‌بندی...")} />
             </div>
           </div>
 
@@ -360,7 +350,7 @@ export function CategoryClient({ slug, initialProducts, categories }: CategoryCl
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         
         {/* Controls: Sort and Count */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div id="products-section" className="scroll-mt-44 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
             <Filter className="w-4 h-4 text-slate-400" />
             <span>{t("نمایش تمام")} {sortedProducts.length} {t("کالای موجود در این بخش")}</span>

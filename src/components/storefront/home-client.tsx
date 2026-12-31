@@ -1,4 +1,5 @@
 "use client";
+import { ProductSearch } from "./product-search";
 import { matchesCatalogSearch } from "./translate";
 import { useLanguage } from "./language";
 import { ProductVisual } from "./product-visual";
@@ -42,7 +43,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Tag,
-  Shield,
   Phone,
   Mail,
 } from "lucide-react";
@@ -373,7 +373,7 @@ export function HomeClient({
       categories.find((c) => c.id === selectedCategoryId)?.name ||
       t("دسته‌بندی‌ها");
 
-  // Filter and strictly pick ONLY 5 Best Sellers
+  // Keep the initial grid compact, but show all search matches.
   const allFiltered = products.filter((p) => {
     const matchesSearch =
       matchesCatalogSearch(searchQuery, p.name, p.brand, p.category);
@@ -398,8 +398,8 @@ export function HomeClient({
     return matchesSearch && matchesCategory;
   });
 
-  // Displayed Products: Strictly at most 10 products per category on homepage
-  const displayedProducts = allFiltered.slice(0, 10);
+
+  const displayedProducts = searchQuery.trim() ? allFiltered : allFiltered.slice(0, 10);
 
   const handleAddToCart = (product: FormattedProduct) => {
     cartStore.addItem({
@@ -619,23 +619,8 @@ export function HomeClient({
                 {/* Vertical Divider */}
                 <div className="w-px h-5 bg-slate-200 shrink-0 mx-1" />
 
-                {/* Search Input */}
-                <input
-                  type="text"
-                  placeholder={t("جستجوی نام دارو، مکمل، برند یا ویتامین...")}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="min-w-0 flex-1 bg-transparent border-none outline-none px-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 font-medium min-w-0"
-                />
-
-                {/* Emerald Circular Search Button matching Hero CTA */}
-                <button
-                  type="button"
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#00B074] hover:bg-[#009b66] active:scale-95 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/25 transition-all cursor-pointer"
-                  title={t("جستجو")}
-                >
-                  <Search className="w-4 h-4" />
-                </button>
+                <ProductSearch query={searchQuery} onChange={setSearchQuery} results={allFiltered}
+                  placeholder={t("جستجوی نام دارو، مکمل، برند یا ویتامین...")} />
               </div>
             </div>
 
@@ -709,162 +694,87 @@ export function HomeClient({
         </div>
       </header>
 
-      {/* ================= 2. HERO SECTION (Persian Luxury HD Banner with Fixed Ad Slider) ================= */}
-      <section className="py-4 sm:py-6 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      {/* Full-width advertising carousel */}
+      <section className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div
+          role="region"
+          aria-label={t("پیشنهادهای فروشگاه")}
+          className="relative isolate overflow-hidden rounded-3xl bg-emerald-50 shadow-sm sm:rounded-[36px]"
+        >
+          <Image
+            fill
+            priority
+            unoptimized
+            src={activeBanner.imageUrl || "/banners/ad-vitamins.png"}
+            alt={activeBanner.title}
+            className="-z-20 object-cover object-[50%_55%]"
+          />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-white via-white/90 via-30% to-transparent to-65% sm:bg-linear-to-l sm:from-white sm:via-white/90 sm:via-30% sm:to-transparent sm:to-55% sm:ltr:bg-linear-to-r" />
+          <div className="flex min-h-[440px] flex-col justify-end gap-3 px-5 pt-56 pb-6 text-start sm:min-h-[400px] sm:w-[44%] sm:justify-center sm:gap-5 sm:p-8 lg:min-h-[520px] lg:p-14">
+            {activeBanner.badge && (
+              <div className="flex items-center gap-3">
+                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-emerald-900 shadow-sm shadow-emerald-900/10 ring-1 ring-emerald-200/70 sm:px-3.5 sm:text-sm">
+                  <Tag aria-hidden="true" className="size-3.5 shrink-0 fill-emerald-100 text-emerald-700 sm:size-4" />
+                  {activeBanner.badge}
+                </span>
+              </div>
+            )}
 
-          {/* Main Hero Card Container - pb-0 to let doctor anchor seamlessly to bottom border */}
-          <div className="relative rounded-[32px] sm:rounded-[40px] pt-4 sm:pt-6 lg:pt-8 px-4 sm:px-6 lg:px-8 pb-0 overflow-hidden border border-slate-100 shadow-xl shadow-slate-900/5 min-h-[500px] sm:min-h-[550px] lg:min-h-[590px] xl:min-h-[620px] flex flex-col justify-end">
-
-            {/* Background Image: banner.png from public folder */}
-            <div className="absolute inset-0 z-0">
-              <Image
-                src="/banner.png?v=5"
-                alt="AZ Drug Store Banner Background"
-                fill
-                className="object-cover object-center"
-                priority
-                unoptimized
-              />
-              {/* Subtle gentle overlay to preserve pharmacy photo details while keeping text readable */}
-              <div className="absolute inset-0 bg-slate-900/5 backdrop-blur-[0.5px]" />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end relative z-10">
-
-              <div className="relative z-20 flex min-w-0 justify-center pt-2 lg:col-span-7 lg:self-center lg:justify-start lg:pt-0 lg:pb-8">
-                <div
-                  role="region"
-                  aria-label={t("پیشنهادهای فروشگاه")}
-                  className="w-full max-w-[660px] rounded-[28px] border border-white/90 bg-[radial-gradient(ellipse_at_55%_0%,#d1f6e8,transparent_45%),radial-gradient(ellipse_at_100%_100%,#e0f6eb,transparent_40%),linear-gradient(125deg,#f6fffb,#fffdf8)] p-3 shadow-2xl shadow-slate-900/10 backdrop-blur-xl sm:rounded-[36px] sm:p-5 lg:p-6"
-                >
-                  <div className="grid min-h-[310px] grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-stretch gap-3 sm:min-h-[380px] sm:grid-cols-2 sm:gap-6 lg:min-h-[400px]">
-                    <div className="relative isolate flex min-w-0 flex-col justify-center gap-5 py-3 text-start [overflow-wrap:anywhere] sm:gap-7 sm:px-2">
-                      <svg aria-hidden="true" viewBox="0 0 120 112" className="pointer-events-none absolute -top-3 -left-3 -z-10 w-[43%] max-w-32 sm:-top-5 sm:-left-6">
-                        <g fill="#4ab599" fillOpacity=".22" stroke="#288770" strokeOpacity=".44" strokeWidth="1.1" strokeLinecap="round">
-                          <path d="M0 94Q33 74 53 24M17 81Q24 62 18 42M32 65Q51 49 75 55" fill="none" />
-                          <path d="M41 49Q32 17 70 4Q68 36 41 49Z" />
-                          <path d="M21 68Q-3 52 13 24Q30 42 21 68Z" />
-                          <path d="M44 58Q70 36 91 61Q65 74 44 58Z" />
-                          <path d="M5 91Q26 68 51 84Q32 101 5 91Z" />
-                          <path d="M41 49L61 16M21 68L15 37M44 58L78 59M5 91L39 85" fill="none" />
-                        </g>
-                        <path fill="#d2a35a" d="M89 14Q89 24 98 25Q89 26 89 36Q88 26 79 25Q88 24 89 14M65 76Q66 83 72 83Q66 84 65 91Q64 84 58 83Q64 82 65 76" />
+            <div className="space-y-2 sm:space-y-3">
+              <h2 className="text-2xl leading-relaxed font-black text-balance text-slate-900 lg:text-4xl">
+                {titleParts ? (
+                  <>
+                    {titleParts[1]}{" "}
+                    <span className="relative block w-fit max-w-full pb-1 text-emerald-700">
+                      {titleParts[2]}
+                      <svg aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2 w-full" viewBox="0 0 180 9" preserveAspectRatio="none">
+                        <path fill="#69d9af" d="M0 8Q78 -5 178 4L180 8Q84 2 0 8Z" />
                       </svg>
-                      {activeBanner.badge && (
-                        <div className="flex items-center gap-3">
-                          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-emerald-900 shadow-sm shadow-emerald-900/10 ring-1 ring-emerald-200/70 sm:px-3.5 sm:text-sm">
-                            <Tag aria-hidden="true" className="size-3.5 shrink-0 fill-emerald-100 text-emerald-700 sm:size-4" />
-                            {activeBanner.badge}
-                          </span>
-                        </div>
-                      )}
-
-                      <div className="space-y-2 sm:space-y-3">
-                        <h2 className="text-[clamp(1rem,4.7vw,1.35rem)] leading-[1.65] font-black text-balance text-slate-900 sm:text-[26px] lg:text-[clamp(1.375rem,2.1vw,1.75rem)]">
-                          {titleParts ? (
-                            <>
-                              {titleParts[1]}{" "}
-                              <span className="relative block w-fit max-w-full pb-1 text-emerald-700">
-                                {titleParts[2]}
-                                <svg aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2 w-full" viewBox="0 0 180 9" preserveAspectRatio="none">
-                                  <path fill="#69d9af" d="M0 8Q78 -5 178 4L180 8Q84 2 0 8Z" />
-                                </svg>
-                              </span>
-                            </>
-                          ) : activeBanner.title}
-                        </h2>
-                        {activeBanner.subtitle && (
-                          <p className="text-xs leading-[1.95] font-medium text-pretty text-slate-600 sm:text-base">
-                            {activeBanner.subtitle}
-                          </p>
-                        )}
-                      </div>
-
-                      <a
-                        href={activeBanner.buttonLink || "#products-section"}
-                        className="group inline-flex min-h-11 w-full items-center justify-between gap-1.5 rounded-full bg-gradient-to-l from-[#008862] to-[#006353] py-2 pr-2.5 pl-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_#007c5866,inset_0_1px_0_#ffffff40] transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 sm:min-h-13 sm:pr-5 sm:pl-3 sm:text-base"
-                      >
-                        <span className="flex items-center gap-1.5 sm:gap-2.5">
-                          <ShoppingCart aria-hidden="true" className="size-4 shrink-0 sm:size-5" />
-                          {activeBanner.buttonText || t("خرید آنلاین")}
-                        </span>
-                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-emerald-800 sm:size-8">
-                          <ArrowLeft aria-hidden="true" className="size-4 motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5 sm:size-5" />
-                        </span>
-                      </a>
-                    </div>
-
-                    {/* Left Side (in RTL): Dedicated Full-Height Vertical Portrait Photo */}
-                    <div className="relative min-w-0 rounded-[22px] sm:rounded-[26px] overflow-hidden bg-gradient-to-b from-slate-100 via-slate-50 to-slate-100/90 border border-slate-200/70 shadow-inner group flex items-center justify-center">
-                      
-                      {/* Portrait Visual: Covers entire portrait container without distortion */}
-                      <Image fill unoptimized
-                        src={activeBanner.imageUrl || "/banners/ad-vitamins.png"}
-                        alt={activeBanner.title}
-                        className="w-full h-full object-cover object-center select-none transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-
-                      {/* Floating Glassmorphic Trust Shield Badge on Portrait */}
-                      <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-10 hidden sm:inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-white/80 shadow-md text-slate-800">
-                        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#00B074] flex items-center justify-center text-white shadow-2xs">
-                          <Shield className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" />
-                        </div>
-                        <div className="text-start leading-tight">
-                          <span className="text-[9px] sm:text-[11px] font-black text-[#00B074] block">{t("سلامت شما")}</span>
-                          <span className="text-[7px] sm:text-[9px] font-bold text-slate-600 block">{activeBanner.tagText || t("اولویت ماست")}</span>
-                        </div>
-                      </div>
-
-                      {/* Subtle Ambient Vignette at Bottom */}
-                      <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-slate-950/20 via-slate-950/5 to-transparent pointer-events-none" />
-
-                    </div>
-
-                  </div>
-
-                  {banners.length > 1 && (
-                    <div className="mt-3 flex items-center justify-center gap-3">
-                      <button type="button" onClick={handlePrevBanner} aria-label={t("اسلاید قبلی")}
-                        className="grid size-11 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
-                        <ChevronRight className="size-5" />
-                      </button>
-                      <div className="flex min-w-0 flex-wrap justify-center">
-                        {banners.map((banner, idx) => (
-                          <button key={banner.id || idx} type="button" onClick={() => setCurrentBannerIndex(idx)}
-                            aria-label={`${t("رفتن به اسلاید")} ${idx + 1}`} aria-current={idx === currentBannerIndex ? "true" : undefined}
-                            className="grid min-h-10 min-w-6 cursor-pointer place-items-center px-1">
-                            <span className={`h-2 rounded-full transition-all ${idx === currentBannerIndex ? "w-6 bg-emerald-700" : "w-2 bg-slate-300"}`} />
-                          </button>
-                        ))}
-                      </div>
-                      <button type="button" onClick={handleNextBanner} aria-label={t("اسلاید بعدی")}
-                        className="grid size-11 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
-                        <ChevronLeft className="size-5" />
-                      </button>
-                    </div>
-                  )}
-
-                </div>
-              </div>
-
-              {/* Left Column (in RTL): Transparent Doctor Visual anchored directly to bottom border - enlarged per user request */}
-              <div className="lg:col-span-5 xl:col-span-5 relative flex items-end justify-center self-end h-full">
-                <div className="relative w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[560px] xl:max-w-[620px] h-[min(100vw,450px)] sm:h-[530px] lg:h-[590px] xl:h-[630px] flex items-end justify-center -mb-0.5 lg:scale-105 origin-bottom">
-                  <Image
-                    src="/hero.png?v=6"
-                    alt="AZ Drug Store Hero Doctor"
-                    fill
-                    className="object-contain object-bottom drop-shadow-2xl select-none"
-                    priority
-                    unoptimized
-                  />
-                </div>
-              </div>
-
+                    </span>
+                  </>
+                ) : activeBanner.title}
+              </h2>
+              {activeBanner.subtitle && (
+                <p className="text-xs leading-[1.95] font-medium text-pretty text-slate-600 sm:text-base">
+                  {activeBanner.subtitle}
+                </p>
+              )}
             </div>
 
+            <a
+              href={activeBanner.buttonLink || "#products-section"}
+              className="group inline-flex min-h-11 w-full max-w-xs items-center justify-between gap-1.5 rounded-full bg-gradient-to-l from-[#008862] to-[#006353] py-2 pr-2.5 pl-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_#007c5866,inset_0_1px_0_#ffffff40] transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 sm:min-h-13 sm:pr-5 sm:pl-3 sm:text-base"
+            >
+              <span className="flex items-center gap-1.5 sm:gap-2.5">
+                <ShoppingCart aria-hidden="true" className="size-4 shrink-0 sm:size-5" />
+                {activeBanner.buttonText || t("خرید آنلاین")}
+              </span>
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-emerald-800 sm:size-8">
+                <ArrowLeft aria-hidden="true" className="size-4 motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5 sm:size-5" />
+              </span>
+            </a>
           </div>
+            {banners.length > 1 && (
+      <div className="mx-auto mb-4 flex w-fit max-w-full items-center justify-center gap-2 rounded-full bg-white/90 p-1 shadow-sm">
+                <button type="button" onClick={handlePrevBanner} aria-label={t("اسلاید قبلی")}
+                  className="grid size-11 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+                  <ChevronRight className="size-5" />
+                </button>
+                <div className="flex min-w-0 flex-wrap justify-center">
+                  {banners.map((banner, idx) => (
+                    <button key={banner.id || idx} type="button" onClick={() => setCurrentBannerIndex(idx)}
+                      aria-label={`${t("رفتن به اسلاید")} ${idx + 1}`} aria-current={idx === currentBannerIndex ? "true" : undefined}
+                      className="grid min-h-10 min-w-6 cursor-pointer place-items-center px-1">
+                      <span className={`h-2 rounded-full transition-all ${idx === currentBannerIndex ? "w-6 bg-emerald-700" : "w-2 bg-slate-300"}`} />
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={handleNextBanner} aria-label={t("اسلاید بعدی")}
+                  className="grid size-11 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+                  <ChevronLeft className="size-5" />
+                </button>
+              </div>
+            )}
         </div>
       </section>
 
@@ -928,7 +838,7 @@ export function HomeClient({
         </section>
 
         {/* ۲. دوم: محصولات و داروهای تخصصی داروخانه (نمایش حداکثر ۱۰ قلم و لینک به صفحه دسته‌بندی) */}
-        <section id="products-section" className="space-y-4 pt-2">
+        <section id="products-section" className="scroll-mt-44 space-y-4 pt-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <div className="size-9 shrink-0 rounded-xl bg-emerald-100 text-[#00B074] flex items-center justify-center">
@@ -952,7 +862,7 @@ export function HomeClient({
               <Search className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="text-sm font-bold text-slate-700">{t("دارویی در این دسته‌بندی یافت نشد.")}</p>
               <button
-                onClick={() => setSelectedCategoryId("all")}
+                onClick={() => { setSelectedCategoryId("all"); setSearchQuery(""); }}
                 className="text-xs font-bold text-[#00B074] hover:underline cursor-pointer"
               >
                 {t("نمایش تمام محصولات")}

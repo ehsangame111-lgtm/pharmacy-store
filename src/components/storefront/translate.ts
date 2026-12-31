@@ -17,7 +17,12 @@ export function translate(locale: Locale, value: string) {
 }
 
 export function matchesCatalogSearch(query: string, ...fields: (string | null)[]) {
-  const term = normalize(query);
-  return !term || fields.some(field => field && [field, translate("en", field), translate("ar", field)]
-    .some(text => normalize(text).includes(term)));
+  const clean = (s: string) => normalize(s).replace(/[\u064B-\u065Fـ]/g, "").replace(/[أإآ]/g, "ا");
+  const term = clean(query);
+  if (!term) return true;
+  const values = fields.flatMap(field => field
+    ? [field, translate("en", field), translate("ar", field)].map(clean)
+    : []);
+  return term.split(" ").every(word => values.some(value => value.includes(word)))
+    || values.some(value => value.replaceAll(" ", "").includes(term.replaceAll(" ", "")));
 }

@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
     const user = await getSessionUser();
     const order = await prisma.$transaction(tx => placeOrder(tx, input.data, user?.id),
       { isolationLevel: "Serializable", timeout: 20000 });
-    await notify("سفارش", order.orderNumber);
-    const response = NextResponse.json({ success: true, orderNumber: order.orderNumber, orderId: order.id, total: Number(order.total) });
+    const notified = await notify("سفارش", order.orderNumber);
+    const response = NextResponse.json({ success: true, notified, orderNumber: order.orderNumber, orderId: order.id, total: Number(order.total) });
     response.cookies.delete("az_receipt");
     return response;
   } catch (error) {

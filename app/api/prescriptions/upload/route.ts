@@ -18,8 +18,8 @@ export async function POST(request: Request) {
         user: user ? { connect: { id: user.id } } : { create: guest() } },
       select: { id: true },
     });
-    await notify("نسخه", rx.id);
-    return Response.json({ success: true, prescriptionId: rx.id });
+    const notified = await notify("نسخه", rx.id);
+    return Response.json({ success: true, notified, prescriptionId: rx.id });
   } catch {
     return Response.json({ success: false, error: "ثبت نسخه انجام نشد." }, { status: 500 });
   }

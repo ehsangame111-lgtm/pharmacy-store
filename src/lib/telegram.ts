@@ -23,7 +23,10 @@ export async function notify(kind: "سفارش" | "نسخه", reference: string)
       body: JSON.stringify({ chat_id: chatId, text: kind + " جدید برای بررسی در پنل مدیریت\n" + reference }),
       signal: AbortSignal.timeout(10000),
     });
-    return response.ok;
+    if (!response.ok) return false;
+    const data = await response.json();
+    return data.ok === true && Number.isInteger(data.result?.message_id)
+      && String(data.result?.chat?.id) === chatId;
   } catch {
     return false;
   }

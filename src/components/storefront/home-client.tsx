@@ -707,10 +707,10 @@ export function HomeClient({
             unoptimized
             src={activeBanner.imageUrl || "/banners/ad-vitamins.png"}
             alt={activeBanner.title}
-            className="-z-20 object-cover object-[50%_55%]"
+            className="-z-20 object-cover object-[24%_55%] sm:object-[50%_55%]"
           />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-white via-white/90 via-30% to-transparent to-65% sm:bg-linear-to-l sm:from-white sm:via-white/90 sm:via-30% sm:to-transparent sm:to-55% sm:ltr:bg-linear-to-r" />
-          <div className="flex min-h-[440px] flex-col justify-end gap-3 px-5 pt-56 pb-6 text-start sm:min-h-[400px] sm:w-[44%] sm:justify-center sm:gap-5 sm:p-8 lg:min-h-[520px] lg:p-14">
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-white via-white/90 via-30% to-transparent to-65% sm:bg-linear-to-l sm:from-white sm:via-white/90 sm:via-30% sm:to-transparent sm:to-55%" />
+          <div className="flex min-h-[440px] flex-col justify-end gap-3 px-5 pt-56 pb-6 text-start sm:min-h-[400px] sm:w-[44%] sm:ml-auto sm:justify-center sm:gap-5 sm:p-8 lg:min-h-[520px] lg:p-14">
             {activeBanner.badge && (
               <div className="flex items-center gap-3">
                 <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-emerald-900 shadow-sm shadow-emerald-900/10 ring-1 ring-emerald-200/70 sm:px-3.5 sm:text-sm">

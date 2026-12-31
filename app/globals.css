@@ -44,8 +44,8 @@ body {
   background: radial-gradient(circle at 10% 20%, rgba(224, 242, 254, 0.6) 0%, rgba(248, 250, 252, 1) 50%, rgba(240, 249, 255, 0.8) 100%);
   color: var(--foreground);
   font-family: var(--font-sans);
-  direction: rtl;
-  text-align: right;
+  direction: inherit;
+  text-align: start;
   min-height: 100vh;
 }
 

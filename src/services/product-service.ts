@@ -38,7 +38,7 @@ function formatImageUrl(imgUrl?: string | null): string {
 type CatalogRow = Pick<FormattedProduct, "id" | "name" | "slug" | "sku" | "description" | "dosageInstructions" | "sideEffects" | "storageConditions" | "categoryId"> & {
   price: number | string; discountPrice?: number | string | null;
   isFeatured?: boolean; requiresPrescription?: boolean; imageUrl?: string;
-  images?: { imageUrl: string }[];
+  images?: { imageUrl: string; isPrimary?: boolean; sortOrder?: number }[];
   inventory?: { expiryDate: string; batchNumber: string; quantity: number }[];
   category?: { name: string } | null; brand?: { name: string } | null;
 };
@@ -66,12 +66,12 @@ export function formatProductRow(p: CatalogRow): FormattedProduct {
 
   const rawImages: string[] = [];
   if (Array.isArray(p.images) && p.images.length > 0) {
-    p.images.forEach((im) => {
+    [...p.images].sort((a,b) => Number(!!b.isPrimary) - Number(!!a.isPrimary) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).forEach((im) => {
       if (im?.imageUrl) rawImages.push(formatImageUrl(im.imageUrl));
     });
   }
 
-  const primaryImg = rawImages[0] || formatImageUrl(p.imageUrl);
+  const primaryImg = rawImages.find(url => !url.includes("images.unsplash.com/")) || (p.imageUrl && !p.imageUrl.includes("images.unsplash.com/") ? formatImageUrl(p.imageUrl) : rawImages[0] || formatImageUrl(p.imageUrl));
 
   return {
     id: p.id,

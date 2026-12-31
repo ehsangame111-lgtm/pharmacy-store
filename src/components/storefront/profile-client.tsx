@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./language";
 import { useMounted } from "./use-mounted";
 
 import React, { useState, useEffect } from "react";
@@ -33,7 +34,7 @@ import {
   Compass,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
-import { formatToman } from "@/lib/utils";
+
 import { TEHRAN_DISTRICTS } from "@/data/tehran-districts";
 import { toast } from "sonner";
 
@@ -83,6 +84,7 @@ export interface AddressRecord {
 }
 
 export function ProfileClient() {
+  const { t, formatToman, locale } = useLanguage();
   const router = useRouter();
   const { user, checkAuth, logout, updateProfile } = useAuthStore();
   const mounted = useMounted();
@@ -202,12 +204,12 @@ export function ProfileClient() {
     e.preventDefault();
 
     if (!addrFullName.trim() || !addrPhone.trim() || !addrStreet.trim() || !addrPlaque.trim()) {
-      toast.error("لطفاً نام تحویل‌گیرنده، شماره تماس، خیابان اصلی و پلاک را وارد فرمایید.");
+      toast.error(t("لطفاً نام تحویل‌گیرنده، شماره تماس، خیابان اصلی و پلاک را وارد فرمایید."));
       return;
     }
 
     if (addrPostalCode.trim() && addrPostalCode.trim().length !== 10) {
-      toast.error("کد پستی تهران باید دقیقاً ۱۰ رقمی باشد.");
+      toast.error(t("کد پستی تهران باید دقیقاً ۱۰ رقمی باشد."));
       return;
     }
 
@@ -237,7 +239,7 @@ export function ProfileClient() {
       setIsSubmittingAddress(false);
 
       if (data?.success) {
-        toast.success("آدرس تحویل تهران با موفقیت ثبت شد.");
+        toast.success(t("آدرس تحویل تهران با موفقیت ثبت شد."));
         setIsAddAddressOpen(false);
         // Reset specific address inputs
         setAddrStreet("");
@@ -248,11 +250,11 @@ export function ProfileClient() {
         setAddrPostalCode("");
         fetchAddresses();
       } else {
-        toast.error(data?.error || "خطا در ثبت آدرس.");
+        toast.error(data?.error || t("خطا در ثبت آدرس."));
       }
     } catch {
       setIsSubmittingAddress(false);
-      toast.error("خطا در ارتباط با سرور.");
+      toast.error(t("خطا در ارتباط با سرور."));
     }
   };
 
@@ -265,18 +267,18 @@ export function ProfileClient() {
       });
       const data = await res.json();
       if (data?.success) {
-        toast.success("آدرس به عنوان پیش‌فرض تنظیم شد.");
+        toast.success(t("آدرس به عنوان پیش‌فرض تنظیم شد."));
         fetchAddresses();
       } else {
-        toast.error(data?.error || "خطا در تنظیم آدرس پیش‌فرض.");
+        toast.error(data?.error || t("خطا در تنظیم آدرس پیش‌فرض."));
       }
     } catch {
-      toast.error("خطا در برقراری ارتباط.");
+      toast.error(t("خطا در برقراری ارتباط."));
     }
   };
 
   const handleDeleteAddress = async (addressId: string) => {
-    if (!window.confirm("آیا از حذف این آدرس اطمینان دارید؟")) return;
+    if (!window.confirm(t("آیا از حذف این آدرس اطمینان دارید؟"))) return;
 
     try {
       const res = await fetch(`/api/user/addresses?id=${addressId}`, {
@@ -284,13 +286,13 @@ export function ProfileClient() {
       });
       const data = await res.json();
       if (data?.success) {
-        toast.info("آدرس با موفقیت حذف شد.");
+        toast.info(t("آدرس با موفقیت حذف شد."));
         fetchAddresses();
       } else {
-        toast.error(data?.error || "خطا در حذف آدرس.");
+        toast.error(data?.error || t("خطا در حذف آدرس."));
       }
     } catch {
-      toast.error("خطا در برقراری ارتباط.");
+      toast.error(t("خطا در برقراری ارتباط."));
     }
   };
 
@@ -306,24 +308,24 @@ export function ProfileClient() {
 
     setIsSavingProfile(false);
     if (res.success) {
-      toast.success("اطلاعات پروفایل شما با موفقیت به‌روز شد.");
+      toast.success(t("اطلاعات پروفایل شما با موفقیت به‌روز شد."));
     } else {
-      toast.error(res.error || "خطا در ذخیره اطلاعات.");
+      toast.error(res.error || t("خطا در ذخیره اطلاعات."));
     }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword) {
-      toast.error("لطفاً رمز عبور فعلی را وارد نمایید.");
+      toast.error(t("لطفاً رمز عبور فعلی را وارد نمایید."));
       return;
     }
     if (newPassword.length < 6) {
-      toast.error("رمز عبور جدید باید حداقل ۶ کاراکتر باشد.");
+      toast.error(t("رمز عبور جدید باید حداقل ۶ کاراکتر باشد."));
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("تکرار رمز عبور با رمز عبور جدید مطابقت ندارد.");
+      toast.error(t("تکرار رمز عبور با رمز عبور جدید مطابقت ندارد."));
       return;
     }
 
@@ -335,19 +337,19 @@ export function ProfileClient() {
 
     setIsChangingPass(false);
     if (res.success) {
-      toast.success("کلمه عبور شما با موفقیت تغییر یافت.");
+      toast.success(t("کلمه عبور شما با موفقیت تغییر یافت."));
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } else {
-      toast.error(res.error || "خطا در تغییر رمز عبور.");
+      toast.error(res.error || t("خطا در تغییر رمز عبور."));
     }
   };
 
   const handleLogout = async () => {
-    if (window.confirm("آیا مطمئن هستید که می‌خواهید از حساب کاربری خارج شوید؟")) {
+    if (window.confirm(t("آیا مطمئن هستید که می‌خواهید از حساب کاربری خارج شوید؟"))) {
       await logout();
-      toast.info("با موفقیت از حساب کاربری خارج شدید.");
+      toast.info(t("با موفقیت از حساب کاربری خارج شدید."));
       router.push("/");
     }
   };
@@ -357,7 +359,7 @@ export function ProfileClient() {
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 rounded-full border-3 border-emerald-500 border-t-transparent animate-spin" />
-          <span className="text-xs font-bold text-slate-500">در حال بارگذاری اطلاعات حساب کاربری...</span>
+          <span className="text-xs font-bold text-slate-500">{t("در حال بارگذاری اطلاعات حساب کاربری...")}</span>
         </div>
       </div>
     );
@@ -368,32 +370,32 @@ export function ProfileClient() {
       case "CONFIRMED":
       case "DELIVERED":
         return {
-          label: "تأیید و نهایی شده",
+          label: t("تأیید و نهایی شده"),
           color: "bg-emerald-50 text-emerald-800 border-emerald-200/60",
           icon: CheckCircle2,
         };
       case "PROCESSING":
       case "READY_FOR_SHIPMENT":
         return {
-          label: "در حال بسته‌بندی",
+          label: t("در حال بسته‌بندی"),
           color: "bg-amber-50 text-amber-800 border-amber-200/60",
           icon: Clock,
         };
       case "SHIPPED":
         return {
-          label: "تحویل به پیک / پست",
+          label: t("تحویل به پیک / پست"),
           color: "bg-blue-50 text-blue-800 border-blue-200/60",
           icon: Truck,
         };
       case "CANCELLED":
         return {
-          label: "لغو شده",
+          label: t("لغو شده"),
           color: "bg-rose-50 text-rose-800 border-rose-200/60",
           icon: AlertCircle,
         };
       default:
         return {
-          label: "در حال بررسی",
+          label: t("در حال بررسی"),
           color: "bg-slate-100 text-slate-700 border-slate-200",
           icon: Clock,
         };
@@ -401,7 +403,7 @@ export function ProfileClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-6 sm:py-10 px-3 sm:px-6 lg:px-8 font-sans antialiased" dir="rtl">
+    <div className="min-h-screen bg-[#F8FAFC] py-6 sm:py-10 px-3 sm:px-6 lg:px-8 font-sans antialiased">
       <div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
         
         {/* Navigation Breadcrumb */}
@@ -409,17 +411,17 @@ export function ProfileClient() {
           <nav className="flex items-center gap-2 text-xs font-bold text-slate-400">
             <Link href="/" className="hover:text-slate-700 transition-colors flex items-center gap-1">
               <Home className="w-3.5 h-3.5" />
-              <span>خانه</span>
+              <span>{t("خانه")}</span>
             </Link>
             <span>/</span>
-            <span className="text-slate-800">پروفایل کاربری و آدرس‌ها</span>
+            <span className="text-slate-800">{t("پروفایل کاربری و آدرس‌ها")}</span>
           </nav>
 
           <Link
             href="/"
             className="text-xs font-bold text-[#00B074] hover:text-[#009b66] transition-colors flex items-center gap-1"
           >
-            <span>بازگشت به داروخانه</span>
+            <span>{t("بازگشت به داروخانه")}</span>
             <ChevronLeft className="w-4 h-4" />
           </Link>
         </div>
@@ -431,7 +433,7 @@ export function ProfileClient() {
           <div className="absolute top-0 right-0 w-80 h-32 bg-gradient-to-l from-emerald-100/60 via-teal-50/40 to-transparent pointer-events-none" />
 
           {/* User Info Left side (in RTL) */}
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-right relative z-10">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-start relative z-10">
             {/* Avatar */}
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-[#00B074] to-emerald-400 flex items-center justify-center text-white shadow-xl shadow-emerald-500/25 border-4 border-white text-2xl font-black">
               {user.firstName?.charAt(0) || "U"}
@@ -445,11 +447,11 @@ export function ProfileClient() {
                 </h1>
                 <span className="px-3 py-0.5 rounded-full bg-emerald-50 text-[#00B074] border border-emerald-200/60 text-[10px] font-black flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
-                  <span>عضو رسمی داروخانه</span>
+                  <span>{t("عضو رسمی داروخانه")}</span>
                 </span>
                 {user.role === "ADMIN" && (
                   <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200/60 text-[10px] font-black">
-                    مدیر سیستم
+                    {t("مدیر سیستم")}
                   </span>
                 )}
               </div>
@@ -477,7 +479,7 @@ export function ProfileClient() {
               className="h-10 px-4 rounded-2xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs active:scale-95"
             >
               <LogOut className="w-4 h-4" />
-              <span>خروج از حساب</span>
+              <span>{t("خروج از حساب")}</span>
             </button>
           </div>
 
@@ -491,7 +493,7 @@ export function ProfileClient() {
               <Package className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-slate-400">سفارش‌های ثبت شده</p>
+              <p className="text-[11px] font-bold text-slate-400">{t("سفارش‌های ثبت شده")}</p>
               <p className="text-lg sm:text-xl font-black text-slate-900 font-mono mt-0.5">
                 {orders.length}
               </p>
@@ -503,7 +505,7 @@ export function ProfileClient() {
               <MapPin className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-slate-400">آدرس‌های ثبت‌شده تهران</p>
+              <p className="text-[11px] font-bold text-slate-400">{t("آدرس‌های ثبت‌شده تهران")}</p>
               <p className="text-lg sm:text-xl font-black text-slate-900 font-mono mt-0.5">
                 {addresses.length}
               </p>
@@ -515,7 +517,7 @@ export function ProfileClient() {
               <Clock className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-slate-400">سفارش‌های جاری</p>
+              <p className="text-[11px] font-bold text-slate-400">{t("سفارش‌های جاری")}</p>
               <p className="text-lg sm:text-xl font-black text-slate-900 font-mono mt-0.5">
                 {orders.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELLED").length}
               </p>
@@ -527,9 +529,9 @@ export function ProfileClient() {
               <Truck className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[11px] font-bold text-slate-400">تحویل اکسپرس تهران</p>
+              <p className="text-[11px] font-bold text-slate-400">{t("تحویل اکسپرس تهران")}</p>
               <p className="text-xs font-black text-emerald-700 mt-1">
-                ۱ تا ۳ ساعت با پیک موتوری
+                {t("۱ تا ۳ ساعت با پیک موتوری")}
               </p>
             </div>
           </div>
@@ -548,7 +550,7 @@ export function ProfileClient() {
             }`}
           >
             <Package className="w-4 h-4" />
-            <span>تاریخچه سفارش‌ها ({orders.length})</span>
+            <span>{t("تاریخچه سفارش‌ها (")}{orders.length})</span>
           </button>
 
           <button
@@ -561,7 +563,7 @@ export function ProfileClient() {
             }`}
           >
             <MapPin className="w-4 h-4" />
-            <span>آدرس‌های تحویل در تهران ({addresses.length})</span>
+            <span>{t("آدرس‌های تحویل در تهران (")}{addresses.length})</span>
           </button>
 
           <button
@@ -574,7 +576,7 @@ export function ProfileClient() {
             }`}
           >
             <User className="w-4 h-4" />
-            <span>اطلاعات فردی و تماس</span>
+            <span>{t("اطلاعات فردی و تماس")}</span>
           </button>
 
           <button
@@ -587,7 +589,7 @@ export function ProfileClient() {
             }`}
           >
             <KeyRound className="w-4 h-4" />
-            <span>امنیت و رمز عبور</span>
+            <span>{t("امنیت و رمز عبور")}</span>
           </button>
         </div>
 
@@ -597,7 +599,7 @@ export function ProfileClient() {
             
             <div className="flex items-center justify-between">
               <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                لیست سفارش‌های شما در سامانه AZ
+                {t("لیست سفارش‌های شما در سامانه AZ")}
               </h2>
               <button
                 type="button"
@@ -606,14 +608,14 @@ export function ProfileClient() {
                 className="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoadingOrders ? "animate-spin" : ""}`} />
-                <span>به‌روزرسانی</span>
+                <span>{t("به‌روزرسانی")}</span>
               </button>
             </div>
 
             {isLoadingOrders ? (
               <div className="p-12 text-center bg-white rounded-3xl border border-slate-200">
                 <div className="w-8 h-8 rounded-full border-3 border-emerald-500 border-t-transparent animate-spin mx-auto mb-3" />
-                <p className="text-xs font-bold text-slate-500">در حال فراخوانی سفارش‌ها از دیتابیس...</p>
+                <p className="text-xs font-bold text-slate-500">{t("در حال فراخوانی سفارش‌ها از دیتابیس...")}</p>
               </div>
             ) : orders.length === 0 ? (
               <div className="p-12 sm:p-16 text-center bg-white rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
@@ -621,9 +623,9 @@ export function ProfileClient() {
                   <Package className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold text-slate-800">هنوز سفارشی ثبت نکرده‌اید</h3>
+                  <h3 className="text-base font-bold text-slate-800">{t("هنوز سفارشی ثبت نکرده‌اید")}</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                    می‌توانید از بین صدها داروی تخصصی، مکمل‌ها و محصولات سلامت داروخانه سفارش خود را ثبت نمایید.
+                    {t("می‌توانید از بین صدها داروی تخصصی، مکمل‌ها و محصولات سلامت داروخانه سفارش خود را ثبت نمایید.")}
                   </p>
                 </div>
                 <Link
@@ -631,7 +633,7 @@ export function ProfileClient() {
                   className="inline-flex items-center gap-2 px-6 h-11 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all cursor-pointer active:scale-95"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>مشاهده محصولات داروخانه</span>
+                  <span>{t("مشاهده محصولات داروخانه")}</span>
                 </Link>
               </div>
             ) : (
@@ -639,7 +641,7 @@ export function ProfileClient() {
                 {orders.map((order) => {
                   const statusInfo = getStatusBadge(order.status);
                   const StatusIcon = statusInfo.icon;
-                  const orderDate = new Date(order.createdAt).toLocaleDateString("fa-IR", {
+                  const orderDate = new Date(order.createdAt).toLocaleDateString(locale === "fa" ? "fa-IR" : locale, {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
@@ -656,7 +658,7 @@ export function ProfileClient() {
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                         <div className="flex items-center gap-3">
                           <span className="font-mono text-sm font-black text-slate-900">
-                            کد سفارش: {order.orderNumber}
+                            {t("کد سفارش:")} {order.orderNumber}
                           </span>
                           <span
                             className={`px-3 py-1 rounded-full text-[11px] font-bold border flex items-center gap-1.5 ${statusInfo.color}`}
@@ -680,14 +682,14 @@ export function ProfileClient() {
                           {order.deliveryAddress && (
                             <div className="flex items-start gap-2 text-slate-600">
                               <MapPin className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" />
-                              <span>آدرس تحویل: {order.deliveryAddress}</span>
+                              <span>{t("آدرس تحویل:")} {order.deliveryAddress}</span>
                             </div>
                           )}
 
                           {order.trackingCode && (
                             <div className="flex items-center gap-2 text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 w-fit">
                               <Truck className="w-3.5 h-3.5" />
-                              <span>کد رهگیری پستی / پیک: {order.trackingCode}</span>
+                              <span>{t("کد رهگیری پستی / پیک:")} {order.trackingCode}</span>
                             </div>
                           )}
 
@@ -699,7 +701,7 @@ export function ProfileClient() {
                                   key={it.id}
                                   className="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold"
                                 >
-                                  {it.product?.name || "داروی سفارش داده شده"} ({it.quantity} عدد)
+                                  {t(it.product?.name || "") || t("داروی سفارش داده شده")} ({it.quantity} {t("عدد)")}
                                 </span>
                               ))}
                             </div>
@@ -709,7 +711,7 @@ export function ProfileClient() {
                         {/* Amount & Actions */}
                         <div className="md:col-span-4 flex flex-col md:items-end justify-center space-y-2">
                           <div className="flex items-baseline gap-2">
-                            <span className="text-xs text-slate-400 font-bold">مبلغ کل فاکتور:</span>
+                            <span className="text-xs text-slate-400 font-bold">{t("مبلغ کل فاکتور:")}</span>
                             <span className="text-base sm:text-lg font-black text-[#00B074] font-mono">
                               {formatToman(order.total)}
                             </span>
@@ -723,7 +725,7 @@ export function ProfileClient() {
                               className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800"
                             >
                               <ExternalLink className="w-3 h-3" />
-                              <span>مشاهده تصویر فیش واریزی بانک</span>
+                              <span>{t("مشاهده تصویر فیش واریزی بانک")}</span>
                             </a>
                           )}
                         </div>
@@ -748,14 +750,14 @@ export function ProfileClient() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                    آدرس‌های منتخب تحویل سفارش در شهر تهران
+                    {t("آدرس‌های منتخب تحویل سفارش در شهر تهران")}
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#00B074] border border-emerald-200 text-[10px] font-bold">
-                    پوشش کامل مناطق ۲۲‌گانه
+                    {t("پوشش کامل مناطق ۲۲‌گانه")}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500">
-                  برای تحویل سریع اکسپرس، آدرس دقیق خود را در مناطق ۲۲‌گانه تهران ذخیره فرمایید.
+                  {t("برای تحویل سریع اکسپرس، آدرس دقیق خود را در مناطق ۲۲‌گانه تهران ذخیره فرمایید.")}
                 </p>
               </div>
 
@@ -765,7 +767,7 @@ export function ProfileClient() {
                 className="h-11 px-5 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
               >
                 {isAddAddressOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                <span>{isAddAddressOpen ? "بستن فرم ثبت آدرس" : "ثبت آدرس جدید در تهران"}</span>
+                <span>{isAddAddressOpen ? t("بستن فرم ثبت آدرس") : t("ثبت آدرس جدید در تهران")}</span>
               </button>
             </div>
 
@@ -778,7 +780,7 @@ export function ProfileClient() {
                       <Compass className="w-4 h-4" />
                     </div>
                     <h3 className="text-sm sm:text-base font-black text-slate-900">
-                      ثبت آدرس جدید با مشخصات کامل مناطق تهران
+                      {t("ثبت آدرس جدید با مشخصات کامل مناطق تهران")}
                     </h3>
                   </div>
                   <button
@@ -795,9 +797,9 @@ export function ProfileClient() {
                   {/* Step 1: Tehran District Selector */}
                   <div className="space-y-2">
                     <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
-                      <span>۱. انتخاب منطقه شهرداری تهران *</span>
+                      <span>{t("۱. انتخاب منطقه شهرداری تهران *")}</span>
                       <span className="text-[11px] text-[#00B074] font-normal">
-                        منطقه انتخاب شده: {currentDistrict?.name} ({currentDistrict?.label})
+                        {t("منطقه انتخاب شده:")} {currentDistrict?.name} ({currentDistrict?.label})
                       </span>
                     </label>
 
@@ -826,7 +828,7 @@ export function ProfileClient() {
                   {currentDistrict && currentDistrict.neighborhoods.length > 0 && (
                     <div className="space-y-2">
                       <span className="text-[11px] font-bold text-slate-500 block">
-                        ۲. انتخاب سریع محله در {currentDistrict.name}:
+                        {t("۲. انتخاب سریع محله در")} {currentDistrict.name}:
                       </span>
                       <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 border border-slate-100 rounded-2xl bg-slate-50/60">
                         {currentDistrict.neighborhoods.map((n) => (
@@ -852,7 +854,7 @@ export function ProfileClient() {
                       <div className="pt-1">
                         <input
                           type="text"
-                          placeholder="یا اگر نام محله در لیست نیست، اینجا بنویسید..."
+                          placeholder={t("یا اگر نام محله در لیست نیست، اینجا بنویسید...")}
                           value={customNeighborhood}
                           onChange={(e) => setCustomNeighborhood(e.target.value)}
                           className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-800 placeholder:text-slate-400 outline-none transition-all shadow-xs"
@@ -864,17 +866,17 @@ export function ProfileClient() {
                   {/* Step 3: Detailed Street, Alley, Plaque, Floor, Unit */}
                   <div className="space-y-3 pt-2 border-t border-slate-100">
                     <span className="text-xs font-bold text-slate-800 block">
-                      ۳. جزئیات دقیق معبر و ساختمان:
+                      {t("۳. جزئیات دقیق معبر و ساختمان:")}
                     </span>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <label className="text-[11px] font-bold text-slate-600 block">
-                          خیابان اصلی / بلوار / میدان *
+                          {t("خیابان اصلی / بلوار / میدان *")}
                         </label>
                         <input
                           type="text"
-                          placeholder="مثال: بلوار دریا، خیابان صرافها"
+                          placeholder={t("مثال: بلوار دریا، خیابان صرافها")}
                           value={addrStreet}
                           onChange={(e) => setAddrStreet(e.target.value)}
                           required
@@ -884,11 +886,11 @@ export function ProfileClient() {
 
                       <div className="space-y-1">
                         <label className="text-[11px] font-bold text-slate-600 block">
-                          خیابان فرعی / کوچه / بن‌بست
+                          {t("خیابان فرعی / کوچه / بن‌بست")}
                         </label>
                         <input
                           type="text"
-                          placeholder="مثال: کوچه بیست و سوم غربی"
+                          placeholder={t("مثال: کوچه بیست و سوم غربی")}
                           value={addrAlley}
                           onChange={(e) => setAddrAlley(e.target.value)}
                           className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all shadow-xs"
@@ -899,11 +901,11 @@ export function ProfileClient() {
                     <div className="grid grid-cols-3 gap-3">
                       <div className="space-y-1">
                         <label className="text-[11px] font-bold text-slate-600 block">
-                          پلاک ساختمان *
+                          {t("پلاک ساختمان *")}
                         </label>
                         <input
                           type="text"
-                          placeholder="مثال: ۲۴"
+                          placeholder={t("مثال: ۲۴")}
                           value={addrPlaque}
                           onChange={(e) => setAddrPlaque(e.target.value)}
                           required
@@ -913,11 +915,11 @@ export function ProfileClient() {
 
                       <div className="space-y-1">
                         <label className="text-[11px] font-bold text-slate-600 block">
-                          طبقه
+                          {t("طبقه")}
                         </label>
                         <input
                           type="text"
-                          placeholder="مثال: ۳"
+                          placeholder={t("مثال: ۳")}
                           value={addrFloor}
                           onChange={(e) => setAddrFloor(e.target.value)}
                           className="w-full h-11 px-3 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs text-slate-900 font-mono font-bold text-center outline-none transition-all shadow-xs"
@@ -926,11 +928,11 @@ export function ProfileClient() {
 
                       <div className="space-y-1">
                         <label className="text-[11px] font-bold text-slate-600 block">
-                          واحد
+                          {t("واحد")}
                         </label>
                         <input
                           type="text"
-                          placeholder="مثال: ۶"
+                          placeholder={t("مثال: ۶")}
                           value={addrUnit}
                           onChange={(e) => setAddrUnit(e.target.value)}
                           className="w-full h-11 px-3 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs text-slate-900 font-mono font-bold text-center outline-none transition-all shadow-xs"
@@ -943,7 +945,7 @@ export function ProfileClient() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-slate-600 block">
-                        کد پستی ۱۰ رقمی تهران
+                        {t("کد پستی ۱۰ رقمی تهران")}
                       </label>
                       <input
                         type="text"
@@ -952,17 +954,17 @@ export function ProfileClient() {
                         placeholder="1987654321"
                         value={addrPostalCode}
                         onChange={(e) => setAddrPostalCode(e.target.value.replace(/[^0-9]/g, ""))}
-                        className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-left outline-none transition-all shadow-xs"
+                        className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-end outline-none transition-all shadow-xs"
                       />
                     </div>
 
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-slate-600 block">
-                        نام تحویل‌گیرنده *
+                        {t("نام تحویل‌گیرنده *")}
                       </label>
                       <input
                         type="text"
-                        placeholder="نام و نام خانوادگی"
+                        placeholder={t("نام و نام خانوادگی")}
                         value={addrFullName}
                         onChange={(e) => setAddrFullName(e.target.value)}
                         required
@@ -972,7 +974,7 @@ export function ProfileClient() {
 
                     <div className="space-y-1">
                       <label className="text-[11px] font-bold text-slate-600 block">
-                        شماره تماس هماهنگی تحویل *
+                        {t("شماره تماس هماهنگی تحویل *")}
                       </label>
                       <input
                         type="tel"
@@ -981,7 +983,7 @@ export function ProfileClient() {
                         value={addrPhone}
                         onChange={(e) => setAddrPhone(e.target.value)}
                         required
-                        className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-left outline-none transition-all shadow-xs"
+                        className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-end outline-none transition-all shadow-xs"
                       />
                     </div>
                   </div>
@@ -990,7 +992,7 @@ export function ProfileClient() {
                   <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 space-y-1.5">
                     <span className="text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-[#00B074]" />
-                      <span>پیش‌نمایش آدرس کامل ثبت‌شده روی بسته پستی / پیک دارویی:</span>
+                      <span>{t("پیش‌نمایش آدرس کامل ثبت‌شده روی بسته پستی / پیک دارویی:")}</span>
                     </span>
                     <p className="text-xs font-bold text-slate-800 leading-relaxed font-sans">
                       {previewAddressString}
@@ -1007,7 +1009,7 @@ export function ProfileClient() {
                       className="w-4 h-4 text-[#00B074] rounded accent-[#00B074] cursor-pointer"
                     />
                     <label htmlFor="addr-default" className="text-xs font-bold text-slate-700 cursor-pointer">
-                      تنظیم به عنوان آدرس پیش‌فرض جهت سفارش‌های بعدی
+                      {t("تنظیم به عنوان آدرس پیش‌فرض جهت سفارش‌های بعدی")}
                     </label>
                   </div>
 
@@ -1018,7 +1020,7 @@ export function ProfileClient() {
                       onClick={() => setIsAddAddressOpen(false)}
                       className="h-11 px-5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold cursor-pointer"
                     >
-                      انصراف
+                      {t("انصراف")}
                     </button>
                     <button
                       type="submit"
@@ -1026,7 +1028,7 @@ export function ProfileClient() {
                       className="flex-1 h-11 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-500/25 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                     >
                       <Save className="w-4 h-4" />
-                      <span>{isSubmittingAddress ? "در حال ثبت آدرس..." : "تأیید و ذخیره آدرس در تهران"}</span>
+                      <span>{isSubmittingAddress ? t("در حال ثبت آدرس...") : t("تأیید و ذخیره آدرس در تهران")}</span>
                     </button>
                   </div>
 
@@ -1038,7 +1040,7 @@ export function ProfileClient() {
             {isLoadingAddresses ? (
               <div className="p-12 text-center bg-white rounded-3xl border border-slate-200">
                 <div className="w-8 h-8 rounded-full border-3 border-emerald-500 border-t-transparent animate-spin mx-auto mb-3" />
-                <p className="text-xs font-bold text-slate-500">در حال دریافت آدرس‌های ثبت‌شده...</p>
+                <p className="text-xs font-bold text-slate-500">{t("در حال دریافت آدرس‌های ثبت‌شده...")}</p>
               </div>
             ) : addresses.length === 0 ? (
               <div className="p-10 sm:p-14 text-center bg-white rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
@@ -1046,9 +1048,9 @@ export function ProfileClient() {
                   <MapPin className="w-8 h-8" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold text-slate-800">هیچ آدرسی در تهران ذخیره نکرده‌اید</h3>
+                  <h3 className="text-base font-bold text-slate-800">{t("هیچ آدرسی در تهران ذخیره نکرده‌اید")}</h3>
                   <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                    با ذخیره آدرس خود در مناطق ۲۲‌گانه تهران، در خریدهای بعدی تنها با یک کلیک سفارش دارویی خود را در سریع‌ترین زمان با پیک اکسپرس دریافت فرمایید.
+                    {t("با ذخیره آدرس خود در مناطق ۲۲‌گانه تهران، در خریدهای بعدی تنها با یک کلیک سفارش دارویی خود را در سریع‌ترین زمان با پیک اکسپرس دریافت فرمایید.")}
                   </p>
                 </div>
                 <button
@@ -1057,7 +1059,7 @@ export function ProfileClient() {
                   className="inline-flex items-center gap-2 px-6 h-11 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>ثبت اولین آدرس در تهران</span>
+                  <span>{t("ثبت اولین آدرس در تهران")}</span>
                 </button>
               </div>
             ) : (
@@ -1076,12 +1078,12 @@ export function ProfileClient() {
                       <div className="flex items-center justify-between gap-2 mb-2.5">
                         <div className="flex items-center gap-1.5">
                           <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
-                            شهر تهران
+                            {t("شهر تهران")}
                           </span>
                           {addr.isDefault && (
                             <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#00B074] text-[10px] font-black flex items-center gap-1">
                               <Check className="w-3 h-3" />
-                              <span>آدرس پیش‌فرض تحویل</span>
+                              <span>{t("آدرس پیش‌فرض تحویل")}</span>
                             </span>
                           )}
                         </div>
@@ -1091,7 +1093,7 @@ export function ProfileClient() {
                           type="button"
                           onClick={() => handleDeleteAddress(addr.id)}
                           className="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
-                          title="حذف این آدرس"
+                          title={t("حذف این آدرس")}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1106,16 +1108,16 @@ export function ProfileClient() {
                       {/* Recipient Details */}
                       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
                         <div>
-                          <span className="text-[10px] text-slate-400 block font-bold">تحویل‌گیرنده:</span>
+                          <span className="text-[10px] text-slate-400 block font-bold">{t("تحویل‌گیرنده:")}</span>
                           <span className="font-bold text-slate-800">{addr.fullName}</span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-slate-400 block font-bold">شماره تماس:</span>
+                          <span className="text-[10px] text-slate-400 block font-bold">{t("شماره تماس:")}</span>
                           <span className="font-bold text-slate-800 font-mono" dir="ltr">{addr.phone}</span>
                         </div>
                         {addr.postalCode && (
                           <div className="col-span-2 pt-1">
-                            <span className="text-[10px] text-slate-400 block font-bold">کد پستی ۱۰ رقمی:</span>
+                            <span className="text-[10px] text-slate-400 block font-bold">{t("کد پستی ۱۰ رقمی:")}</span>
                             <span className="font-mono text-xs font-bold text-slate-700" dir="ltr">
                               {addr.postalCode}
                             </span>
@@ -1133,7 +1135,7 @@ export function ProfileClient() {
                           className="w-full h-9 rounded-xl border border-slate-200 hover:border-[#00B074] hover:bg-emerald-50 text-slate-600 hover:text-[#00B074] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          <span>انتخاب به عنوان آدرس پیش‌فرض</span>
+                          <span>{t("انتخاب به عنوان آدرس پیش‌فرض")}</span>
                         </button>
                       </div>
                     )}
@@ -1150,14 +1152,14 @@ export function ProfileClient() {
         {activeTab === "profile" && (
           <div className="max-w-xl bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-md">
             <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mb-4">
-              ویرایش مشخصات هویتی و شماره تماس
+              {t("ویرایش مشخصات هویتی و شماره تماس")}
             </h2>
 
             <form onSubmit={handleUpdateProfile} className="space-y-4">
               
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 block">نام</label>
+                  <label className="text-xs font-bold text-slate-700 block">{t("نام")}</label>
                   <input
                     type="text"
                     value={editFirstName}
@@ -1167,7 +1169,7 @@ export function ProfileClient() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 block">نام خانوادگی</label>
+                  <label className="text-xs font-bold text-slate-700 block">{t("نام خانوادگی")}</label>
                   <input
                     type="text"
                     value={editLastName}
@@ -1179,7 +1181,7 @@ export function ProfileClient() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">آدرس ایمیل (غیرقابل ویرایش)</label>
+                <label className="text-xs font-bold text-slate-700 block">{t("آدرس ایمیل (غیرقابل ویرایش)")}</label>
                 <input
                   type="email"
                   dir="ltr"
@@ -1190,14 +1192,14 @@ export function ProfileClient() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">شماره موبایل جهت هماهنگی تحویل</label>
+                <label className="text-xs font-bold text-slate-700 block">{t("شماره موبایل جهت هماهنگی تحویل")}</label>
                 <input
                   type="tel"
                   dir="ltr"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
                   placeholder="09121234567"
-                  className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 font-mono text-left outline-none transition-all shadow-xs"
+                  className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 font-mono text-end outline-none transition-all shadow-xs"
                 />
               </div>
 
@@ -1207,7 +1209,7 @@ export function ProfileClient() {
                 className="w-full h-11 mt-4 rounded-2xl bg-[#00B074] hover:bg-[#009b66] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer disabled:opacity-60"
               >
                 <Save className="w-4 h-4" />
-                <span>{isSavingProfile ? "در حال ذخیره‌سازی..." : "ذخیره تغییرات پروفایل"}</span>
+                <span>{isSavingProfile ? t("در حال ذخیره‌سازی...") : t("ذخیره تغییرات پروفایل")}</span>
               </button>
 
             </form>
@@ -1218,16 +1220,16 @@ export function ProfileClient() {
         {activeTab === "security" && (
           <div className="max-w-xl bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-md">
             <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mb-2">
-              تغییر رمز عبور حساب کاربری
+              {t("تغییر رمز عبور حساب کاربری")}
             </h2>
             <p className="text-xs text-slate-500 mb-5">
-              جهت ارتقای امنیت حساب خود، توصیه می‌شود از رمز عبور ترکیبی شامل حروف و اعداد استفاده فرمایید.
+              {t("جهت ارتقای امنیت حساب خود، توصیه می‌شود از رمز عبور ترکیبی شامل حروف و اعداد استفاده فرمایید.")}
             </p>
 
             <form onSubmit={handleChangePassword} className="space-y-4">
               
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">رمز عبور فعلی</label>
+                <label className="text-xs font-bold text-slate-700 block">{t("رمز عبور فعلی")}</label>
                 <div className="relative">
                   <input
                     type={showCurrentPass ? "text" : "password"}
@@ -1248,12 +1250,12 @@ export function ProfileClient() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">رمز عبور جدید</label>
+                <label className="text-xs font-bold text-slate-700 block">{t("رمز عبور جدید")}</label>
                 <div className="relative">
                   <input
                     type={showNewPass ? "text" : "password"}
                     dir="ltr"
-                    placeholder="حداقل ۶ نویسه"
+                    placeholder={t("حداقل ۶ نویسه")}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="w-full h-11 pr-3.5 pl-10 rounded-2xl border-2 border-slate-200/90 hover:border-slate-300 bg-slate-50/80 hover:bg-white focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-mono font-bold text-slate-900 outline-none transition-all shadow-xs"
@@ -1270,7 +1272,7 @@ export function ProfileClient() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">تکرار رمز عبور جدید</label>
+                <label className="text-xs font-bold text-slate-700 block">{t("تکرار رمز عبور جدید")}</label>
                 <input
                   type={showNewPass ? "text" : "password"}
                   dir="ltr"
@@ -1287,7 +1289,7 @@ export function ProfileClient() {
                 className="w-full h-11 mt-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-60"
               >
                 <KeyRound className="w-4 h-4" />
-                <span>{isChangingPass ? "در حال تغییر رمز..." : "به‌روزرسانی رمز عبور"}</span>
+                <span>{isChangingPass ? t("در حال تغییر رمز...") : t("به‌روزرسانی رمز عبور")}</span>
               </button>
 
             </form>

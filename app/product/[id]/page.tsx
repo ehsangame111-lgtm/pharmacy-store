@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { translate, getLocale } from "@/components/storefront/translate";
 import React from "react";
 import { notFound } from "next/navigation";
 import {
@@ -20,17 +22,11 @@ export async function generateMetadata({ params }: PageProps) {
   const decodedId = decodeURIComponent(id);
   const product = await getProductByIdOrSlug(decodedId);
 
-  if (!product) {
-    return {
-      title: "محصول یافت نشد | داروخانه آنلاین AZ",
-    };
-  }
-
+  const locale = getLocale((await cookies()).get("az_lang")?.value);
+  const name = translate(locale, product?.name || "محصول یافت نشد");
   return {
-    title: `${product.name} | داروخانه آنلاین تخصصی AZ`,
-    description:
-      product.description ||
-      `خرید اینترنتی ${product.name} با تضمین ۱۰۰٪ اصالت دارو و ارسال سریع از داروخانه آنلاین AZ`,
+    title: name + " | " + translate(locale, "داروخانه آنلاین AZ"),
+    description: translate(locale, product?.description || "") || name,
   };
 }
 

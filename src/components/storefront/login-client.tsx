@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./language";
 import { useMounted } from "./use-mounted";
 
 import React, { useState, useEffect } from "react";
@@ -21,6 +22,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
 
 export function LoginClient() {
+  const { t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const target = searchParams.get("callbackUrl");
@@ -64,17 +66,17 @@ export function LoginClient() {
     setLoginError("");
 
     if (!loginIdentifier.trim() || !loginPassword) {
-      setLoginError("لطفاً ایمیل / شماره موبایل و کلمه عبور را وارد فرمایید.");
+      setLoginError(t("لطفاً ایمیل / شماره موبایل و کلمه عبور را وارد فرمایید."));
       return;
     }
 
     const res = await login(loginIdentifier.trim(), loginPassword);
     if (res.success) {
-      toast.success("خوش آمدید! ورود با موفقیت انجام شد.");
+      toast.success(t("خوش آمدید! ورود با موفقیت انجام شد."));
       router.push(callbackUrl);
     } else {
-      setLoginError(res.error || "ورود به سیستم ناموفق بود.");
-      toast.error(res.error || "اطلاعات ورود نادرست است.");
+      setLoginError(res.error || t("ورود به سیستم ناموفق بود."));
+      toast.error(res.error || t("اطلاعات ورود نادرست است."));
     }
   };
 
@@ -83,22 +85,22 @@ export function LoginClient() {
     setRegError("");
 
     if (!regFirstName.trim() || !regLastName.trim() || !regEmail.trim() || !regPassword) {
-      setRegError("لطفاً کلیه فیلدهای دارای علامت ستاره (*) را تکمیل نمایید.");
+      setRegError(t("لطفاً کلیه فیلدهای دارای علامت ستاره (*) را تکمیل نمایید."));
       return;
     }
 
     if (!regEmail.includes("@") || !regEmail.includes(".")) {
-      setRegError("لطفاً یک آدرس ایمیل معتبر وارد کنید.");
+      setRegError(t("لطفاً یک آدرس ایمیل معتبر وارد کنید."));
       return;
     }
 
     if (regPassword.length < 6) {
-      setRegError("رمز عبور باید حداقل ۶ کاراکتر باشد.");
+      setRegError(t("رمز عبور باید حداقل ۶ کاراکتر باشد."));
       return;
     }
 
     if (regPassword !== regConfirmPassword) {
-      setRegError("تکرار رمز عبور با رمز عبور وارد شده مطابقت ندارد.");
+      setRegError(t("تکرار رمز عبور با رمز عبور وارد شده مطابقت ندارد."));
       return;
     }
 
@@ -111,18 +113,18 @@ export function LoginClient() {
     });
 
     if (res.success) {
-      toast.success("حساب کاربری شما با موفقیت ایجاد شد! خوش آمدید.");
+      toast.success(t("حساب کاربری شما با موفقیت ایجاد شد! خوش آمدید."));
       router.push(callbackUrl);
     } else {
-      setRegError(res.error || "خطا در ایجاد حساب کاربری.");
-      toast.error(res.error || "ثبت‌نام انجام نشد.");
+      setRegError(res.error || t("خطا در ایجاد حساب کاربری."));
+      toast.error(res.error || t("ثبت‌نام انجام نشد."));
     }
   };
 
   if (!mounted) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100/60 to-emerald-50/20 py-8 sm:py-12 px-4 sm:px-6 flex flex-col justify-center items-center font-sans antialiased" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-100/60 to-emerald-50/20 py-8 sm:py-12 px-4 sm:px-6 flex flex-col justify-center items-center font-sans antialiased">
       
       {/* Brand Header */}
       <div className="w-full max-w-md text-center mb-6">
@@ -130,9 +132,9 @@ export function LoginClient() {
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#00B074] to-emerald-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition-transform">
             <Pill className="w-6 h-6" />
           </div>
-          <div className="text-right">
+          <div className="text-start">
             <span className="text-xl font-black text-slate-900 tracking-tight block">AZ DRUG STORE</span>
-            <span className="text-[11px] font-bold text-[#00B074] block">سامانه دارویی و بهداشتی تخصصی</span>
+            <span className="text-[11px] font-bold text-[#00B074] block">{t("سامانه دارویی و بهداشتی تخصصی")}</span>
           </div>
         </Link>
       </div>
@@ -158,7 +160,7 @@ export function LoginClient() {
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >
-            ورود به حساب
+            {t("ورود به حساب")}
           </button>
           <button
             type="button"
@@ -172,7 +174,7 @@ export function LoginClient() {
                 : "text-slate-500 hover:text-slate-800"
             }`}
           >
-            عضویت در داروخانه
+            {t("عضویت در داروخانه")}
           </button>
         </div>
 
@@ -190,16 +192,16 @@ export function LoginClient() {
             {/* Email or Phone Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700 block">
-                ایمیل یا شماره موبایل
+                {t("ایمیل یا شماره موبایل")}
               </label>
               <div className="relative">
                 <input
                   type="text"
                   dir="ltr"
-                  placeholder="ali@example.com یا 0912..."
+                  placeholder={t("ali@example.com یا 0912...")}
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
-                  className="w-full h-12 pr-10 pl-4 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs sm:text-sm text-slate-900 font-sans outline-none transition-all placeholder:text-slate-400 placeholder:text-right shadow-xs font-bold"
+                  className="w-full h-12 pr-10 pl-4 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs sm:text-sm text-slate-900 font-sans outline-none transition-all placeholder:text-slate-400 placeholder:text-start shadow-xs font-bold"
                   required
                 />
                 <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
@@ -212,7 +214,7 @@ export function LoginClient() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700 block">
-                  رمز عبور
+                  {t("رمز عبور")}
                 </label>
               </div>
               <div className="relative">
@@ -244,13 +246,13 @@ export function LoginClient() {
               disabled={isLoading}
               className="w-full h-12 mt-2 rounded-2xl bg-gradient-to-r from-[#00B074] to-emerald-600 hover:from-[#009b66] hover:to-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-95 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span>{isLoading ? "در حال اعتبارسنجی..." : "ورود به حساب کاربری"}</span>
+              <span>{isLoading ? t("در حال اعتبارسنجی...") : t("ورود به حساب کاربری")}</span>
               <ArrowLeft className="w-4 h-4" />
             </button>
 
             {/* Fast Demo Accounts */}
             <div className="pt-3 border-t border-slate-100 text-center">
-              <p className="text-[11px] text-slate-400 mb-2">حساب‌های آزمایشی فعال جهت بررسی سریع:</p>
+              <p className="text-[11px] text-slate-400 mb-2">{t("حساب‌های آزمایشی فعال جهت بررسی سریع:")}</p>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
@@ -260,7 +262,7 @@ export function LoginClient() {
                   }}
                   className="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer transition-colors"
                 >
-                  حساب مشتری (علی رحمانی)
+                  {t("حساب مشتری (علی رحمانی)")}
                 </button>
                 <button
                   type="button"
@@ -270,7 +272,7 @@ export function LoginClient() {
                   }}
                   className="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold cursor-pointer transition-colors"
                 >
-                  حساب مدیر داروخانه
+                  {t("حساب مدیر داروخانه")}
                 </button>
               </div>
             </div>
@@ -293,11 +295,11 @@ export function LoginClient() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700 block">
-                  نام <span className="text-rose-500">*</span>
+                  {t("نام")} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="مثال: علی"
+                  placeholder={t("مثال: علی")}
                   value={regFirstName}
                   onChange={(e) => setRegFirstName(e.target.value)}
                   className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 shadow-xs"
@@ -306,11 +308,11 @@ export function LoginClient() {
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700 block">
-                  نام خانوادگی <span className="text-rose-500">*</span>
+                  {t("نام خانوادگی")} <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
-                  placeholder="مثال: رحمانی"
+                  placeholder={t("مثال: رحمانی")}
                   value={regLastName}
                   onChange={(e) => setRegLastName(e.target.value)}
                   className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 shadow-xs"
@@ -322,7 +324,7 @@ export function LoginClient() {
             {/* Email */}
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 block">
-                ایمیل <span className="text-rose-500">*</span>
+                {t("ایمیل")} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
@@ -331,7 +333,7 @@ export function LoginClient() {
                   placeholder="user@example.com"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  className="w-full h-11 pr-10 pl-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-right shadow-xs"
+                  className="w-full h-11 pr-10 pl-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-start shadow-xs"
                   required
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
@@ -343,7 +345,7 @@ export function LoginClient() {
             {/* Phone */}
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 block">
-                شماره تماس همراه (جهت هماهنگی و ارسال پیک)
+                {t("شماره تماس همراه (جهت هماهنگی و ارسال پیک)")}
               </label>
               <div className="relative">
                 <input
@@ -352,7 +354,7 @@ export function LoginClient() {
                   placeholder="09121234567"
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
-                  className="w-full h-11 pr-10 pl-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-right shadow-xs font-mono"
+                  className="w-full h-11 pr-10 pl-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-400 placeholder:text-start shadow-xs font-mono"
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
                   <Phone className="w-4 h-4" />
@@ -363,13 +365,13 @@ export function LoginClient() {
             {/* Password */}
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 block">
-                رمز عبور <span className="text-rose-500">*</span>
+                {t("رمز عبور")} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
                   type={showRegPassword ? "text" : "password"}
                   dir="ltr"
-                  placeholder="حداقل ۶ کاراکتر"
+                  placeholder={t("حداقل ۶ کاراکتر")}
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   className="w-full h-11 pr-10 pl-11 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400 shadow-xs"
@@ -391,12 +393,12 @@ export function LoginClient() {
             {/* Confirm Password */}
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700 block">
-                تکرار رمز عبور <span className="text-rose-500">*</span>
+                {t("تکرار رمز عبور")} <span className="text-rose-500">*</span>
               </label>
               <input
                 type={showRegPassword ? "text" : "password"}
                 dir="ltr"
-                placeholder="تکرار همان رمز"
+                placeholder={t("تکرار همان رمز")}
                 value={regConfirmPassword}
                 onChange={(e) => setRegConfirmPassword(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-2xl border-2 border-slate-200/90 bg-slate-50/80 hover:bg-white hover:border-slate-300 focus:bg-white focus:border-[#00B074] focus:ring-4 focus:ring-emerald-500/15 text-xs font-bold text-slate-900 font-mono outline-none transition-all placeholder:text-slate-400 shadow-xs"
@@ -410,7 +412,7 @@ export function LoginClient() {
               disabled={isLoading}
               className="w-full h-12 mt-3 rounded-2xl bg-gradient-to-r from-[#00B074] to-emerald-600 hover:from-[#009b66] hover:to-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-95 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span>{isLoading ? "در حال ایجاد حساب..." : "تأیید و ایجاد حساب کاربری"}</span>
+              <span>{isLoading ? t("در حال ایجاد حساب...") : t("تأیید و ایجاد حساب کاربری")}</span>
               <CheckCircle2 className="w-4 h-4" />
             </button>
 
@@ -420,7 +422,7 @@ export function LoginClient() {
         {/* Security & Health Trust Badge */}
         <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-slate-400 text-[11px] font-medium text-center">
           <ShieldCheck className="w-4 h-4 text-[#00B074] flex-shrink-0" />
-          <span>امنیت کامل اطلاعات هویتی و سلامت با رمزنگاری پیشرفته دیتابیس</span>
+          <span>{t("امنیت کامل اطلاعات هویتی و سلامت با رمزنگاری پیشرفته دیتابیس")}</span>
         </div>
 
       </div>
@@ -432,7 +434,7 @@ export function LoginClient() {
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors"
         >
           <ArrowRight className="w-3.5 h-3.5" />
-          <span>بازگشت به صفحه اصلی فروشگاه</span>
+          <span>{t("بازگشت به صفحه اصلی فروشگاه")}</span>
         </Link>
       </div>
 

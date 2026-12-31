@@ -95,9 +95,19 @@ test("rejects invalid and oversized images before upload", async () => {
   }
 });
 
-test("Telegram stays offline without an explicit destination", async t => {
+test("Telegram stays offline with an invalid bot token", async t => {
   process.env.TELEGRAM_BOT_TOKEN = "test";
   delete process.env.TELEGRAM_CHAT_ID;
+  const fetchMock = t.mock.method(globalThis,"fetch",async () => new Response());
+  assert.equal(await notify("سفارش","test"),false);
+  assert.equal(fetchMock.mock.callCount(),0);
+});
+
+test("Telegram stays offline when neither source provides a destination", async t => {
+  process.env.TELEGRAM_BOT_TOKEN = "123456:example";
+  delete process.env.TELEGRAM_CHAT_ID;
+  delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   const fetchMock = t.mock.method(globalThis,"fetch",async () => new Response());
   assert.equal(await notify("سفارش","test"),false);
   assert.equal(fetchMock.mock.callCount(),0);

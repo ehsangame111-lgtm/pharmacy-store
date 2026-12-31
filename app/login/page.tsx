@@ -1,12 +1,17 @@
+import { cookies } from "next/headers";
+import { translate, getLocale } from "@/components/storefront/translate";
 import React, { Suspense } from "react";
 import { LoginClient } from "@/components/storefront/login-client";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "ورود یا عضویت | داروخانه آنلاین تخصصی AZ",
-  description: "ورود و ثبت‌نام در سامانه رسمی دارویی و بهداشتی AZ Drug Store",
-};
+export async function generateMetadata() {
+  const locale = getLocale((await cookies()).get("az_lang")?.value);
+  return {
+    title: translate(locale, "ورود یا عضویت | داروخانه آنلاین تخصصی AZ"),
+    description: translate(locale, "ورود و ثبت‌نام در سامانه رسمی دارویی و بهداشتی AZ Drug Store"),
+  };
+}
 
 export default function LoginPage() {
   return (

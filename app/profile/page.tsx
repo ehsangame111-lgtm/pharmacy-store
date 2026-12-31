@@ -1,12 +1,17 @@
+import { cookies } from "next/headers";
+import { translate, getLocale } from "@/components/storefront/translate";
 import React, { Suspense } from "react";
 import { ProfileClient } from "@/components/storefront/profile-client";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "حساب کاربری و پیگیری سفارش‌ها | داروخانه آنلاین تخصصی AZ",
-  description: "مشاهده سوابق خرید، وضعیت تحویل سفارش‌ها و ویرایش اطلاعات کاربری",
-};
+export async function generateMetadata() {
+  const locale = getLocale((await cookies()).get("az_lang")?.value);
+  return {
+    title: translate(locale, "حساب کاربری و پیگیری سفارش‌ها | داروخانه آنلاین تخصصی AZ"),
+    description: translate(locale, "مشاهده سوابق خرید، وضعیت تحویل سفارش‌ها و ویرایش اطلاعات کاربری"),
+  };
+}
 
 export default function ProfilePage() {
   return (
